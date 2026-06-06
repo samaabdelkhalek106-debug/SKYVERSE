@@ -1,0 +1,187 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import AppShell from '@/components/layout/AppShell';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { store } from '@/lib/store';
+import { UserProfile } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { Edit2, Save, X, User, Camera, ShieldCheck, Heart } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+
+export default function ProfilePage() {
+  const { toast } = useToast();
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState<Partial<UserProfile>>({});
+
+  // Mocking the current logged-in user as 'fan-1'
+  const currentUserId = 'fan-1';
+
+  useEffect(() => {
+    const profile = store.getUser(currentUserId);
+    if (profile) {
+      setUser(profile);
+      setFormData(profile);
+    }
+  }, []);
+
+  const handleSave = () => {
+    if (!user) return;
+    store.updateUser(currentUserId, formData);
+    setUser({ ...user, ...formData });
+    setIsEditing(false);
+    toast({
+      title: "Profile Updated",
+      description: "Your changes have been saved successfully."
+    });
+  };
+
+  const handleCancel = () => {
+    setFormData(user || {});
+    setIsEditing(false);
+  };
+
+  if (!user) return <div className="p-8 text-center">Loading profile...</div>;
+
+  return (
+    <AppShell userRole={user.role}>
+      <div className="p-4 md:p-8 max-w-2xl mx-auto">
+        <div className="mb-8 flex items-center justify-between">
+          <h1 className="text-3xl font-bold font-headline text-primary">My Profile</h1>
+          {!isEditing && (
+            <Button onClick={() => setIsEditing(true)} variant="outline" className="rounded-full gap-2 border-primary text-primary hover:bg-primary/5">
+              <Edit2 className="w-4 h-4" /> Edit Profile
+            </Button>
+          )}
+        </div>
+
+        <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white">
+          <div className="h-32 bg-gradient-to-r from-primary to-accent relative">
+            <div className="absolute -bottom-12 left-8">
+              <div className="relative group">
+                <Avatar className="w-24 h-24 border-4 border-white shadow-lg">
+                  <AvatarImage src={isEditing ? formData.avatarUrl : user.avatarUrl} />
+                  <AvatarFallback className="bg-secondary text-primary text-2xl font-bold">
+                    {user.username[0]}
+                  </AvatarFallback>
+                </Avatar>
+                {isEditing && (
+                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                    <Camera className="text-white w-6 h-6" />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <CardContent className="pt-16 pb-8 px-8">
+            {isEditing ? (
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="username">Username</Label>
+                  <Input 
+                    id="username"
+                    value={formData.username} 
+                    onChange={e => setFormData({...formData, username: e.target.value})} 
+                    className="rounded-xl border-slate-200"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="bio">Bio</Label>
+                  <Textarea 
+                    id="bio"
+                    value={formData.bio} 
+                    onChange={e => setFormData({...formData, bio: e.target.value})} 
+                    className="rounded-xl border-slate-200 min-h-[100px] resize-none"
+                    placeholder="Tell the world about yourself..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="avatarUrl">Avatar URL</Label>
+                  <Input 
+                    id="avatarUrl"
+                    value={formData.avatarUrl} 
+                    onChange={e => setFormData({...formData, avatarUrl: e.target.value})} 
+                    placeholder="https://..."
+                    className="rounded-xl border-slate-200"
+                  />
+                </div>
+                <div className="flex gap-3 pt-4">
+                  <Button onClick={handleSave} className="flex-1 rounded-full h-11 bg-primary hover:bg-primary/90 gap-2">
+                    <Save className="w-4 h-4" /> Save Changes
+                  </Button>
+                  <Button onClick={handleCancel} variant="ghost" className="flex-1 rounded-full h-11 gap-2">
+                    <X className="w-4 h-4" /> Cancel
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <h2 className="text-2xl font-bold text-primary">{user.username}</h2>
+                    {user.isVerified && <ShieldCheck className="w-5 h-5 text-blue-500 fill-blue-500/10" />}
+                  </div>
+                  <div className="flex gap-2">
+                    <Badge variant="secondary" className="bg-accent/10 text-primary hover:bg-accent/20 border-none capitalize">
+                      {user.role}
+                    </Badge>
+                    {user.hasPremiumDM && (
+                      <Badge variant="outline" className="border-yellow-500 text-yellow-600 flex items-center gap-1">
+                        <Heart className="w-3 h-3 fill-yellow-500" /> Premium DM
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 p-6 rounded-3xl">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">About Me</h3>
+                  <p className="text-slate-700 leading-relaxed">
+                    {user.bio || "No bio yet. Tell the Skyverse about yourself!"}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 text-center border-t pt-6">
+                  <div>
+                    <div className="font-bold text-xl text-primary">24</div>
+                    <div className="text-xs text-muted-foreground">Posts</div>
+                  </div>
+                  <div>
+                    <div className="font-bold text-xl text-primary">1.2k</div>
+                    <div className="text-xs text-muted-foreground">Followers</div>
+                  </div>
+                  <div>
+                    <div className="font-bold text-xl text-primary">85</div>
+                    <div className="text-xs text-muted-foreground">Following</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {!isEditing && (
+          <div className="mt-8 space-y-4">
+            <h3 className="font-bold text-lg text-primary px-2">Account Settings</h3>
+            <div className="space-y-2">
+              <Button variant="ghost" className="w-full justify-start rounded-2xl h-14 px-4 bg-white shadow-sm hover:bg-slate-50">
+                <User className="w-5 h-5 mr-3 text-muted-foreground" />
+                <span>Account Privacy</span>
+              </Button>
+              <Button variant="ghost" className="w-full justify-start rounded-2xl h-14 px-4 bg-white shadow-sm hover:bg-slate-50">
+                <ShieldCheck className="w-5 h-5 mr-3 text-muted-foreground" />
+                <span>Security & Login</span>
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

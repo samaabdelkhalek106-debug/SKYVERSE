@@ -1,4 +1,4 @@
-import { Community, UserProfile, Post, FanLetter, LiveStream, DMRequest, ChatMessage } from './types';
+import { Community, UserProfile, Post, FanLetter, LiveStream, DMRequest, ChatMessage, UserRole } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 // Initial Mock Data
@@ -64,9 +64,9 @@ const INITIAL_POSTS: Post[] = [
 ];
 
 const INITIAL_USERS: UserProfile[] = [
-  { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true },
-  { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true },
-  { id: 'fan-1', username: 'SkyFan_99', role: 'fan', isVerified: false, hasPremiumDM: true }
+  { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true, bio: 'Founding CEO of CIEL Entertainment. Welcome to the Skyverse.', avatarUrl: 'https://picsum.photos/seed/ceo/200' },
+  { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true, bio: 'Main vocalist of BONFIRE. Singing for the stars.', avatarUrl: 'https://picsum.photos/seed/kael/200' },
+  { id: 'fan-1', username: 'SkyFan_99', role: 'fan', isVerified: false, hasPremiumDM: true, bio: 'Just a dreamer living in the CIEL world.', avatarUrl: 'https://picsum.photos/seed/fan1/200' }
 ];
 
 // Persistent-ish Mock Store (In-memory for session)
@@ -92,6 +92,9 @@ export class SkyverseStore {
 
   getUsers() { return this.users; }
   getUser(id: string) { return this.users.find(u => u.id === id); }
+  updateUser(userId: string, data: Partial<UserProfile>) {
+    this.users = this.users.map(u => u.id === userId ? { ...u, ...data } : u);
+  }
   updateUserRole(userId: string, role: UserRole) {
     this.users = this.users.map(u => u.id === userId ? { ...u, role } : u);
   }
