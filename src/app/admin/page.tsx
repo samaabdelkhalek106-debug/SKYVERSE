@@ -26,7 +26,7 @@ export default function AdminDashboard() {
     name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', membersInfo: '', members: []
   });
 
-  const [newMember, setNewMember] = useState<Partial<Member>>({ name: '', role: '', imageUrl: '' });
+  const [newMember, setNewMember] = useState<Partial<Member>>({ name: '', description: '', imageUrl: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function AdminDashboard() {
       description: newCommunity.description || '',
       logoUrl: newCommunity.logoUrl || 'https://picsum.photos/seed/logo/200',
       bannerUrl: newCommunity.bannerUrl || 'https://picsum.photos/seed/banner/800/300',
-      membersInfo: newCommunity.membersInfo || '',
+      membersInfo: (newCommunity.members || []).map(m => m.name).join(', '),
       artistIds: [],
       members: newCommunity.members || []
     };
@@ -60,18 +60,22 @@ export default function AdminDashboard() {
   };
 
   const handleAddMemberToNew = () => {
-    if (!newMember.name) return;
+    if (!newMember.name) {
+      toast({ title: "Missing Name", description: "Please enter a name for the member.", variant: "destructive" });
+      return;
+    }
     const member: Member = {
       id: Math.random().toString(36).substr(2, 9),
       name: newMember.name || '',
-      role: newMember.role || '',
-      imageUrl: newMember.imageUrl || 'https://picsum.photos/seed/member/200'
+      description: newMember.description || '',
+      imageUrl: newMember.imageUrl || `https://picsum.photos/seed/${Math.random()}/400/400`
     };
     setNewCommunity({ ...newCommunity, members: [...(newCommunity.members || []), member] });
-    setNewMember({ name: '', role: '', imageUrl: '' });
+    setNewMember({ name: '', description: '', imageUrl: '' });
+    toast({ title: "Member Added", description: `Ready to create ${member.name}.` });
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMemberFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
@@ -97,7 +101,7 @@ export default function AdminDashboard() {
             <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
               <CardHeader className="bg-primary/5">
                 <CardTitle className="text-xl">Launch New Community</CardTitle>
-                <CardDescription>Create a group and its members</CardDescription>
+                <CardDescription>Create a group and add its member profiles</CardDescription>
               </CardHeader>
               <CardContent className="p-6 grid gap-6">
                 <div className="grid gap-4 md:grid-cols-2">
@@ -110,86 +114,122 @@ export default function AdminDashboard() {
                     <Input value={newCommunity.slogan} onChange={e => setNewCommunity({...newCommunity, slogan: e.target.value})} placeholder="e.g. Reach for the sky!" />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label>Description</Label>
-                    <Textarea value={newCommunity.description} onChange={e => setNewCommunity({...newCommunity, description: e.target.value})} placeholder="Enter group bio..." />
+                    <Label>Group Description</Label>
+                    <Textarea value={newCommunity.description} onChange={e => setNewCommunity({...newCommunity, description: e.target.value})} placeholder="Enter general group bio..." />
                   </div>
                 </div>
 
-                <div className="border-t pt-4">
-                  <h3 className="font-bold mb-4 flex items-center gap-2">
-                    <UserPlus className="w-4 h-4" /> Add Member Profile
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                    <div className="space-y-2">
-                      <Label>Name</Label>
-                      <Input value={newMember.name} onChange={e => setNewMember({...newMember, name: e.target.value})} placeholder="Member Name" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Role</Label>
-                      <Input value={newMember.role} onChange={e => setNewMember({...newMember, role: e.target.value})} placeholder="Main Vocal" />
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" className="flex-1" onClick={() => fileInputRef.current?.click()}>
-                        <ImageIcon className="w-4 h-4 mr-2" /> {newMember.imageUrl ? 'Photo Set' : 'Add Photo'}
-                      </Button>
-                      <Button onClick={handleAddMemberToNew} className="bg-accent text-white px-4">Add</Button>
-                      <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} accept="image/*" />
-                    </div>
+                <div className="border-t pt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-bold flex items-center gap-2 text-lg">
+                      <UserPlus className="w-5 h-5 text-accent" /> Add Member Profile
+                    </h3>
+                    <Badge variant="outline" className="text-xs">
+                      {newCommunity.members?.length || 0} Members added
+                    </Badge>
                   </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {newCommunity.members?.map((m, i) => (
-                      <div key={i} className="flex items-center gap-2 bg-slate-100 p-2 rounded-xl">
-                        <Avatar className="w-8 h-8">
-                          <AvatarImage src={m.imageUrl} />
-                          <AvatarFallback>{m.name[0]}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-xs font-bold">{m.name}</span>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => {
-                          setNewCommunity({...newCommunity, members: newCommunity.members?.filter((_, idx) => idx !== i)});
-                        }}>
-                          <Trash2 className="w-3 h-3 text-red-500" />
-                        </Button>
+                  
+                  <div className="bg-slate-50 p-6 rounded-2xl space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Member Name</Label>
+                        <Input value={newMember.name} onChange={e => setNewMember({...newMember, name: e.target.value})} placeholder="Full Name" />
                       </div>
-                    ))}
+                      <div className="space-y-2">
+                        <Label>Photo</Label>
+                        <div className="flex gap-2">
+                          <Button variant="outline" className="flex-1 justify-start gap-2" onClick={() => fileInputRef.current?.click()}>
+                            <ImageIcon className="w-4 h-4" /> {newMember.imageUrl ? 'Photo Selected' : 'Choose File'}
+                          </Button>
+                          <input type="file" ref={fileInputRef} className="hidden" onChange={handleMemberFileChange} accept="image/*" />
+                          {newMember.imageUrl && (
+                            <Avatar className="w-10 h-10">
+                              <AvatarImage src={newMember.imageUrl} />
+                              <AvatarFallback>?</AvatarFallback>
+                            </Avatar>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Member Description Box</Label>
+                      <Textarea 
+                        value={newMember.description} 
+                        onChange={e => setNewMember({...newMember, description: e.target.value})} 
+                        placeholder="Tell the fans about this member..."
+                        className="min-h-[100px] bg-white"
+                      />
+                    </div>
+                    <Button onClick={handleAddMemberToNew} className="w-full bg-accent text-white hover:opacity-90">
+                      Confirm & Add This Member
+                    </Button>
                   </div>
+
+                  {newCommunity.members && newCommunity.members.length > 0 && (
+                    <div className="mt-6">
+                      <Label className="mb-2 block">Added Members Queue:</Label>
+                      <div className="flex flex-wrap gap-3">
+                        {newCommunity.members.map((m, i) => (
+                          <div key={i} className="flex items-center gap-3 bg-white border border-primary/20 p-2 pr-4 rounded-2xl shadow-sm">
+                            <Avatar className="w-10 h-10 shadow-sm">
+                              <AvatarImage src={m.imageUrl} />
+                              <AvatarFallback>{m.name[0]}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col">
+                              <span className="text-sm font-bold">{m.name}</span>
+                              <span className="text-[10px] text-muted-foreground truncate max-w-[100px]">{m.description}</span>
+                            </div>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 ml-2 text-red-500 hover:bg-red-50" onClick={() => {
+                              setNewCommunity({...newCommunity, members: newCommunity.members?.filter((_, idx) => idx !== i)});
+                            }}>
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <Button onClick={handleCreateCommunity} className="w-full bg-primary hover:bg-primary/90 rounded-full h-11">
-                  <Plus className="w-4 h-4 mr-2" /> Finalize & Create Community
-                </Button>
+                <div className="pt-4">
+                  <Button onClick={handleCreateCommunity} className="w-full bg-primary hover:bg-primary/90 rounded-full h-12 text-lg font-bold">
+                    <Plus className="w-5 h-5 mr-2" /> Finalize & Create Community
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 
             <div className="grid gap-6">
+              <h2 className="text-xl font-bold px-2">Existing Communities</h2>
               {communities.map(c => (
-                <Card key={c.id} className="border-none shadow-sm rounded-2xl overflow-hidden flex flex-col md:flex-row">
-                  <div className="w-full md:w-48 h-32 md:h-auto bg-slate-100 relative">
+                <Card key={c.id} className="border-none shadow-sm rounded-2xl overflow-hidden flex flex-col md:flex-row bg-white">
+                  <div className="w-full md:w-56 h-40 md:h-auto bg-slate-100 relative">
                     <img src={c.logoUrl} className="w-full h-full object-cover" alt={c.name} />
                   </div>
                   <div className="flex-1 p-6 flex flex-col justify-between">
                     <div>
-                      <h3 className="font-bold text-xl mb-1">{c.name}</h3>
-                      <p className="text-sm text-muted-foreground italic mb-2">{c.slogan}</p>
-                      <div className="flex -space-x-2 mt-2">
-                        {c.members?.slice(0, 5).map((m, i) => (
-                          <Avatar key={i} className="w-8 h-8 border-2 border-white">
-                            <AvatarImage src={m.imageUrl} />
-                            <AvatarFallback>{m.name[0]}</AvatarFallback>
-                          </Avatar>
-                        ))}
-                        {(c.members?.length || 0) > 5 && (
-                          <div className="w-8 h-8 rounded-full bg-slate-200 border-2 border-white flex items-center justify-center text-[10px] font-bold">
-                            +{(c.members?.length || 0) - 5}
-                          </div>
-                        )}
+                      <h3 className="font-bold text-2xl mb-1 text-accent">{c.name}</h3>
+                      <p className="text-sm text-muted-foreground italic mb-3">{c.slogan}</p>
+                      <p className="text-xs text-slate-500 line-clamp-2 mb-4">{c.description}</p>
+                      <div className="flex items-center gap-2">
+                        <div className="flex -space-x-2">
+                          {c.members?.slice(0, 5).map((m, i) => (
+                            <Avatar key={i} className="w-8 h-8 border-2 border-white">
+                              <AvatarImage src={m.imageUrl} />
+                              <AvatarFallback>{m.name[0]}</AvatarFallback>
+                            </Avatar>
+                          ))}
+                        </div>
+                        <span className="text-[10px] font-bold text-muted-foreground">
+                          {c.members?.length || 0} Members
+                        </span>
                       </div>
                     </div>
-                    <div className="flex gap-2 mt-4">
-                      <Button variant="outline" size="sm" className="rounded-full">
+                    <div className="flex gap-2 mt-6">
+                      <Button variant="outline" size="sm" className="rounded-full px-4 border-accent text-accent">
                         <Edit className="w-4 h-4 mr-2" /> Edit
                       </Button>
-                      <Button variant="destructive" size="sm" className="rounded-full" onClick={() => handleDeleteCommunity(c.id)}>
+                      <Button variant="destructive" size="sm" className="rounded-full px-4" onClick={() => handleDeleteCommunity(c.id)}>
                         <Trash2 className="w-4 h-4 mr-2" /> Delete
                       </Button>
                     </div>
@@ -200,27 +240,40 @@ export default function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="users">
-            <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+            <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
               <CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-primary/5">
+                  <TableHeader className="bg-primary/10">
                     <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Current Role</TableHead>
-                      <TableHead>Actions</TableHead>
+                      <TableHead className="font-bold">User</TableHead>
+                      <TableHead className="font-bold">Current Role</TableHead>
+                      <TableHead className="font-bold">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {users.map(u => (
                       <TableRow key={u.id}>
-                        <TableCell className="font-medium">{u.username}</TableCell>
-                        <TableCell className="capitalize">{u.role}</TableCell>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            <Avatar className="w-8 h-8">
+                              <AvatarImage src={u.avatarUrl} />
+                              <AvatarFallback>{u.username[0]}</AvatarFallback>
+                            </Avatar>
+                            {u.username}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={u.role === 'admin' ? 'destructive' : u.role === 'artist' ? 'default' : 'secondary'} className="capitalize">
+                            {u.role}
+                          </Badge>
+                        </TableCell>
                         <TableCell>
                           <div className="flex gap-2">
-                            <Button variant="outline" size="sm" onClick={() => {
-                              store.updateUserRole(u.id, u.role === 'artist' ? 'fan' : 'artist');
+                            <Button variant="outline" size="sm" className="rounded-full h-8" onClick={() => {
+                              const newRole = u.role === 'artist' ? 'fan' : 'artist';
+                              store.updateUserRole(u.id, newRole);
                               setUsers(store.getUsers());
-                              toast({ title: "Role Updated", description: `${u.username} is now a ${u.role === 'artist' ? 'fan' : 'artist'}.` });
+                              toast({ title: "Role Updated", description: `${u.username} is now a ${newRole}.` });
                             }}>
                               Change to {u.role === 'artist' ? 'Fan' : 'Artist'}
                             </Button>

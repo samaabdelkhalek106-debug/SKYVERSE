@@ -7,31 +7,31 @@ const INITIAL_COMMUNITIES: Community[] = [
     id: '1',
     name: 'BONFIRE',
     slogan: 'Light up your heart!',
-    description: 'The hottest group under CIEL Ent.',
+    description: 'The hottest group under CIEL Ent. Known for their explosive performances and soulful vocals.',
     logoUrl: PlaceHolderImages.find(i => i.id === 'bonfire-logo')?.imageUrl || '',
     bannerUrl: PlaceHolderImages.find(i => i.id === 'banner-default')?.imageUrl || '',
     membersInfo: 'Kael, Leo, Shin, Haru',
     artistIds: ['user-kael', 'user-leo'],
     members: [
-      { id: 'user-kael', name: 'Kael', role: 'Main Vocal', imageUrl: 'https://picsum.photos/seed/kael/400/400' },
-      { id: 'user-leo', name: 'Leo', role: 'Main Dancer', imageUrl: 'https://picsum.photos/seed/leo/400/400' },
-      { id: 'member-shin', name: 'Shin', role: 'Rapper', imageUrl: 'https://picsum.photos/seed/shin/400/400' },
-      { id: 'member-haru', name: 'Haru', role: 'Visual', imageUrl: 'https://picsum.photos/seed/haru/400/400' }
+      { id: 'user-kael', name: 'Kael', description: 'The power vocal who can reach any high note with ease.', imageUrl: 'https://picsum.photos/seed/kael/400/400' },
+      { id: 'user-leo', name: 'Leo', description: 'Precision dancer known for his sharp movements and charisma.', imageUrl: 'https://picsum.photos/seed/leo/400/400' },
+      { id: 'member-shin', name: 'Shin', description: 'Strategic rapper with a deep voice that commands the stage.', imageUrl: 'https://picsum.photos/seed/shin/400/400' },
+      { id: 'member-haru', name: 'Haru', description: 'The visual center who brings a unique artistic flair to the group.', imageUrl: 'https://picsum.photos/seed/haru/400/400' }
     ]
   },
   {
     id: '2',
     name: 'X-HARE',
     slogan: 'Jump to the stars!',
-    description: 'Dynamic and energetic performers.',
+    description: 'Dynamic and energetic performers who bridge the gap between pop and futuristic sounds.',
     logoUrl: PlaceHolderImages.find(i => i.id === 'x-hare-logo')?.imageUrl || '',
     bannerUrl: PlaceHolderImages.find(i => i.id === 'banner-default')?.imageUrl || '',
     membersInfo: 'Mina, Yuki, Sora',
     artistIds: ['user-mina'],
     members: [
-      { id: 'user-mina', name: 'Mina', role: 'Leader', imageUrl: 'https://picsum.photos/seed/mina/400/400' },
-      { id: 'member-yuki', name: 'Yuki', role: 'Vocals', imageUrl: 'https://picsum.photos/seed/yuki/400/400' },
-      { id: 'member-sora', name: 'Sora', role: 'Vocals', imageUrl: 'https://picsum.photos/seed/sora/400/400' }
+      { id: 'user-mina', name: 'Mina', description: 'Experienced leader with a vision for the groups future.', imageUrl: 'https://picsum.photos/seed/mina/400/400' },
+      { id: 'member-yuki', name: 'Yuki', description: 'Versatile vocalist with a sweet tone perfect for ballads.', imageUrl: 'https://picsum.photos/seed/yuki/400/400' },
+      { id: 'member-sora', name: 'Sora', description: 'The youngest member with incredible energy and potential.', imageUrl: 'https://picsum.photos/seed/sora/400/400' }
     ]
   }
 ];

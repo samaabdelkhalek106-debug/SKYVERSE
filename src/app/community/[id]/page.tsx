@@ -15,6 +15,7 @@ import { moderateContent } from '@/ai/flows/admin-content-moderation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Card } from '@/components/ui/card';
 
 export default function CommunityPage() {
   const params = useParams();
@@ -135,7 +136,7 @@ export default function CommunityPage() {
           
           <div className="flex gap-2 mb-6">
             <Button size="sm" variant="default" className="rounded-full px-6 bg-primary text-primary-foreground hover:opacity-90">
-              Join
+              Join Community
             </Button>
           </div>
         </div>
@@ -180,40 +181,44 @@ export default function CommunityPage() {
                 </div>
               )}
 
-              <TabsContent value="highlight" className="mt-0 space-y-6">
+              <TabsContent value="highlight" className="mt-0 space-y-8">
                 <div className="bg-white rounded-3xl p-6 shadow-sm border border-primary/30">
                   <h3 className="font-headline font-bold text-lg mb-3 flex items-center gap-2 text-accent">
                     <Star className="w-5 h-5" />
                     About {community?.name}
                   </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {community?.description}
                   </p>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="font-headline font-bold text-lg flex items-center gap-2 text-accent px-2">
-                    <Users className="w-5 h-5" />
+                <div className="space-y-6">
+                  <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent px-2">
+                    <Users className="w-6 h-6" />
                     Meet the Members
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-6">
                     {community?.members?.map((member) => (
                       <Card key={member.id} className="border-none shadow-sm rounded-3xl overflow-hidden bg-white hover:shadow-md transition-shadow border border-primary/10">
-                        <div className="flex p-4 gap-4 items-center">
-                          <Avatar className="w-16 h-16 border-2 border-primary/20">
+                        <div className="flex flex-col md:flex-row p-6 gap-6 items-start">
+                          <Avatar className="w-24 h-24 md:w-32 md:h-32 border-4 border-primary/20 rounded-[2rem] shrink-0">
                             <AvatarImage src={member.imageUrl} className="object-cover" />
                             <AvatarFallback>{member.name[0]}</AvatarFallback>
                           </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-accent truncate">{member.name}</h4>
-                            <p className="text-xs text-muted-foreground mb-2">{member.role}</p>
+                          <div className="flex-1 min-w-0 h-full flex flex-col justify-between">
+                            <div>
+                              <h4 className="font-bold text-2xl text-accent mb-2">{member.name}</h4>
+                              <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                                {member.description || "No description provided yet."}
+                              </p>
+                            </div>
                             <Button 
-                              size="sm" 
+                              size="lg" 
                               variant="outline" 
-                              className="rounded-full h-8 text-[10px] border-primary text-primary hover:bg-primary/5 w-full"
+                              className="rounded-full border-primary text-primary hover:bg-primary/5 w-full md:w-auto px-8"
                               onClick={() => handleMessageMember(member)}
                             >
-                              <MessageCircle className="w-3 h-3 mr-1" /> Message {member.name}
+                              <MessageCircle className="w-4 h-4 mr-2" /> Message {member.name}
                             </Button>
                           </div>
                         </div>
@@ -224,15 +229,23 @@ export default function CommunityPage() {
               </TabsContent>
 
               <TabsContent value="fan" className="mt-0 space-y-4">
-                {posts.filter(p => p.type === 'fan').map(post => (
-                  <PostCard key={post.id} post={post} />
-                ))}
+                {posts.filter(p => p.type === 'fan').length > 0 ? (
+                  posts.filter(p => p.type === 'fan').map(post => (
+                    <PostCard key={post.id} post={post} />
+                  ))
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">No fan posts yet. Be the first!</div>
+                )}
               </TabsContent>
 
               <TabsContent value="artist" className="mt-0 space-y-4">
-                {posts.filter(p => p.type === 'artist').map(post => (
-                  <PostCard key={post.id} post={post} />
-                ))}
+                {posts.filter(p => p.type === 'artist').length > 0 ? (
+                  posts.filter(p => p.type === 'artist').map(post => (
+                    <PostCard key={post.id} post={post} />
+                  ))
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">No artist updates yet.</div>
+                )}
               </TabsContent>
 
               <TabsContent value="media" className="mt-0">
@@ -242,6 +255,9 @@ export default function CommunityPage() {
                       <Image src={post.imageUrl!} alt="Media" fill className="object-cover group-hover:scale-105 transition-transform" />
                     </div>
                   ))}
+                  {posts.filter(p => p.imageUrl).length === 0 && (
+                    <div className="col-span-2 text-center py-12 text-muted-foreground">No media shared yet.</div>
+                  )}
                 </div>
               </TabsContent>
 
