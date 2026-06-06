@@ -5,6 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState, useEffect } from 'react';
 import { store } from '@/lib/store';
 import { UserProfile } from '@/lib/types';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -20,15 +22,16 @@ export default function AppShell({ children, userRole }: AppShellProps) {
   }, []);
 
   const currentRole = userRole || currentUser?.role || 'fan';
+  const logo = PlaceHolderImages.find(img => img.id === 'app-logo-main')?.imageUrl || '';
 
   return (
     <div className="flex flex-col min-h-screen">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 mx-auto max-w-5xl">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 rounded-2xl bg-accent flex items-center justify-center text-accent-foreground font-bold shadow-lg transform group-hover:rotate-12 transition-transform">
-              <Orbit className="w-6 h-6 text-primary animate-pulse" />
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md transform group-hover:scale-110 transition-transform">
+              <Image src={logo} alt="Skyverse" fill className="object-cover" />
             </div>
             <div className="flex flex-col -gap-1">
               <span className="text-xl font-black font-headline text-accent tracking-tighter leading-none">SKYVERSE</span>

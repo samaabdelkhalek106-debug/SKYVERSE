@@ -99,14 +99,31 @@ export class SkyverseStore {
 
   getCommunities() { return this.communities; }
   getCommunity(id: string) { return this.communities.find(c => c.id === id); }
+  
+  addCommunity(c: Community) { 
+    this.communities.push(c); 
+  }
+  
+  deleteCommunity(id: string) { 
+    this.communities = this.communities.filter(c => c.id !== id); 
+  }
+
   addPost(p: Post) { this.posts.unshift(p); }
   getPosts(communityId: string) { return this.posts.filter(p => p.communityId === communityId); }
   getAllPosts() { return [...this.posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); }
+  
   getUsers() { return this.users; }
   getUser(id: string) { return this.users.find(u => u.id === id); }
+  
+  updateUserRole(userId: string, role: UserRole) { 
+    this.users = this.users.map(u => u.id === userId ? { ...u, role } : u); 
+  }
+
   updateUser(userId: string, data: Partial<UserProfile>) { this.users = this.users.map(u => u.id === userId ? { ...u, ...data } : u); }
+  
   addLive(l: LiveStream) { this.lives.unshift(l); }
   getLives(communityId?: string) { return communityId ? this.lives.filter(l => l.communityId === communityId) : this.lives; }
+  
   getDMRequests(userId: string) { return this.dmRequests.filter(r => r.senderId === userId || r.receiverId === userId); }
   addDMRequest(r: DMRequest) { this.dmRequests.push(r); }
 }
