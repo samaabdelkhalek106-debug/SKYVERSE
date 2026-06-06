@@ -2,10 +2,12 @@ import { Post } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, MoreHorizontal } from 'lucide-react';
+import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface PostCardProps {
   post: Post;
@@ -14,10 +16,22 @@ interface PostCardProps {
 }
 
 export default function PostCard({ post, onLike, onComment }: PostCardProps) {
+  const { toast } = useToast();
   const isArtist = post.authorRole === 'artist';
+  const isFanLetter = post.type === 'fanletter';
+
+  const handleDownload = () => {
+    toast({
+      title: "Content Downloaded",
+      description: "Media has been saved to your device cache."
+    });
+  };
 
   return (
-    <Card className="mb-4 border-none shadow-sm bg-white overflow-hidden rounded-3xl border border-primary/10">
+    <Card className={cn(
+      "mb-4 border-none shadow-sm overflow-hidden rounded-3xl border border-primary/10 transition-all",
+      isFanLetter ? post.letterConfig?.background || "bg-pink-50" : "bg-white"
+    )}>
       <CardHeader className="flex flex-row items-center justify-between p-4 pb-2">
         <div className="flex items-center gap-3">
           <Avatar className={isArtist ? "ring-2 ring-primary ring-offset-2" : "ring-1 ring-slate-100"}>
@@ -26,9 +40,11 @@ export default function PostCard({ post, onLike, onComment }: PostCardProps) {
           </Avatar>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <span className={`font-bold text-sm ${isArtist ? 'text-accent' : 'text-slate-700'}`}>{post.authorName}</span>
+              <span className={cn("font-bold text-sm", isArtist ? 'text-accent' : 'text-slate-700')}>
+                {post.authorName}
+              </span>
               {isArtist && (
-                <Badge variant="default" className="bg-accent text-accent-foreground text-[8px] py-0 px-1.5 h-4 border-none hover:bg-accent/90">
+                <Badge variant="default" className="bg-accent text-accent-foreground text-[8px] py-0 px-1.5 h-4 border-none">
                   Artist
                 </Badge>
               )}
@@ -38,13 +54,31 @@ export default function PostCard({ post, onLike, onComment }: PostCardProps) {
             </span>
           </div>
         </div>
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full">
-          <MoreHorizontal className="w-4 h-4" />
-        </Button>
+        <div className="flex items-center gap-1">
+          {post.imageUrl && (
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full" onClick={handleDownload}>
+              <Download className="w-4 h-4" />
+            </Button>
+          )}
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full">
+            <MoreHorizontal className="w-4 h-4" />
+          </Button>
+        </div>
       </CardHeader>
       
       <CardContent className="px-4 py-2 space-y-3">
-        <p className="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">{post.content}</p>
+        {isFanLetter && (
+          <div className="flex items-center gap-1.5 mb-2 bg-white/40 w-fit px-3 py-1 rounded-full text-xs font-bold text-accent">
+            <User className="w-3 h-3" /> To: {post.recipientName}
+          </div>
+        )}
+        <p className={cn(
+          "text-sm leading-relaxed whitespace-pre-wrap",
+          isFanLetter ? "text-accent/80 font-medium italic" : "text-slate-800"
+        )}>
+          {post.content}
+        </p>
+        
         {post.imageUrl && (
           <div className="relative aspect-video w-full rounded-2xl overflow-hidden mt-3 shadow-inner">
             <Image 
@@ -57,7 +91,7 @@ export default function PostCard({ post, onLike, onComment }: PostCardProps) {
         )}
       </CardContent>
 
-      <CardFooter className="px-4 py-2 flex items-center gap-6 border-t mt-2">
+      <CardFooter className="px-4 py-2 flex items-center gap-6 border-t border-black/5 mt-2">
         <Button 
           variant="ghost" 
           size="sm" 

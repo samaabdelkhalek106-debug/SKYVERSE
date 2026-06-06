@@ -27,9 +27,10 @@ export interface Community {
   membersInfo: string;
   artistIds: string[];
   members?: Member[];
+  socialHighlights?: { platform: string; url: string; previewUrl: string }[];
 }
 
-export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media';
+export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media' | 'fanletter';
 
 export interface Post {
   id: string;
@@ -41,9 +42,15 @@ export interface Post {
   type: PostType;
   content: string;
   imageUrl?: string;
+  videoUrl?: string;
   createdAt: string;
   likes: number;
   commentsCount: number;
+  recipientName?: string;
+  letterConfig?: {
+    background: string;
+    stickerUrls?: string[];
+  };
 }
 
 export interface Comment {
@@ -60,8 +67,12 @@ export interface FanLetter {
   communityId: string;
   fanId: string;
   fanName: string;
-  artistId?: string; // Optional: specific artist in a group
+  recipientMemberId: string;
+  recipientMemberName: string;
   content: string;
+  background: string;
+  stickers: string[];
+  imageUrl?: string;
   createdAt: string;
 }
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Home, MessageCircle, User, Settings, Plus, Bell, Sparkles } from 'lucide-react';
+import { Home, MessageCircle, User, Settings, Bell, Sparkles, Orbit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState, useEffect } from 'react';
@@ -15,7 +15,6 @@ export default function AppShell({ children, userRole }: AppShellProps) {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
-    // Current user defaults to admin in this prototype
     const user = store.getUser('fan-1');
     if (user) setCurrentUser(user);
   }, []);
@@ -27,11 +26,14 @@ export default function AppShell({ children, userRole }: AppShellProps) {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 mx-auto max-w-5xl">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-2xl bg-accent flex items-center justify-center text-accent-foreground font-bold shadow-md transform rotate-3">
-              <Sparkles className="w-6 h-6 text-primary" />
+          <Link href="/" className="flex items-center gap-2 group">
+            <div className="w-10 h-10 rounded-2xl bg-accent flex items-center justify-center text-accent-foreground font-bold shadow-lg transform group-hover:rotate-12 transition-transform">
+              <Orbit className="w-6 h-6 text-primary animate-pulse" />
             </div>
-            <span className="text-xl font-bold font-headline text-accent tracking-tighter ml-1">SKYVERSE</span>
+            <div className="flex flex-col -gap-1">
+              <span className="text-xl font-black font-headline text-accent tracking-tighter leading-none">SKYVERSE</span>
+              <span className="text-[8px] font-bold text-primary-foreground tracking-[0.2em] uppercase opacity-60">Ciel Entertainment</span>
+            </div>
           </Link>
           
           <div className="flex items-center gap-4">
@@ -46,7 +48,7 @@ export default function AppShell({ children, userRole }: AppShellProps) {
             </Button>
             <Link href="/profile">
               <Avatar className="w-9 h-9 border-2 border-primary hover:border-accent transition-colors cursor-pointer shadow-sm">
-                <AvatarImage src={currentUser?.avatarUrl || "https://picsum.photos/seed/user/100/100"} />
+                <AvatarImage src={currentUser?.avatarUrl} />
                 <AvatarFallback className="bg-primary text-accent font-bold">{currentUser?.username?.[0] || 'U'}</AvatarFallback>
               </Avatar>
             </Link>
