@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Home, MessageCircle, User, Settings, Plus, Bell } from 'lucide-react';
+import { Home, MessageCircle, User, Settings, Plus, Bell, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState, useEffect } from 'react';
@@ -15,9 +15,8 @@ export default function AppShell({ children, userRole }: AppShellProps) {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
-    // In this prototype, we mock a "logged in" user. 
-    // We'll prioritize the Artist account if we want to demonstrate artist posting.
-    const user = store.getUser('user-kael') || store.getUser('fan-1');
+    // Current user defaults to admin in this prototype
+    const user = store.getUser('fan-1');
     if (user) setCurrentUser(user);
   }, []);
 
@@ -29,11 +28,18 @@ export default function AppShell({ children, userRole }: AppShellProps) {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 mx-auto max-w-5xl">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-accent-foreground font-bold shadow-sm">S</div>
-            <span className="text-xl font-bold font-headline text-accent tracking-tight">SKYVERSE</span>
+            <div className="w-10 h-10 rounded-2xl bg-accent flex items-center justify-center text-accent-foreground font-bold shadow-md transform rotate-3">
+              <Sparkles className="w-6 h-6 text-primary" />
+            </div>
+            <span className="text-xl font-bold font-headline text-accent tracking-tighter ml-1">SKYVERSE</span>
           </Link>
           
           <div className="flex items-center gap-4">
+            {currentRole === 'admin' && (
+              <Link href="/admin" className="hidden md:flex items-center gap-2 text-accent/70 hover:text-accent font-bold text-sm px-3 py-1 bg-primary/30 rounded-full transition-colors">
+                <Settings className="w-4 h-4" /> Admin
+              </Link>
+            )}
             <Button variant="ghost" size="icon" className="relative hover:bg-primary/20 rounded-full">
               <Bell className="w-5 h-5 text-accent" />
               <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />

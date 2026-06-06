@@ -1,6 +1,12 @@
 {
   "placeholderImages": [
     {
+      "id": "app-logo-main",
+      "description": "SKYVERSE Core Logo",
+      "imageUrl": "https://picsum.photos/seed/skyverse-logo/200/200",
+      "imageHint": "celestial galaxy"
+    },
+    {
       "id": "bonfire-logo",
       "description": "BONFIRE Logo",
       "imageUrl": "https://picsum.photos/seed/bonfire/400/400",

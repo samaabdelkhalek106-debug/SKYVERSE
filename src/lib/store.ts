@@ -67,7 +67,7 @@ const INITIAL_POSTS: Post[] = [
     communityId: '1',
     authorId: 'fan-1',
     authorName: 'SkyFan_99',
-    authorRole: 'fan',
+    authorRole: 'admin',
     type: 'fan',
     content: 'BONFIRE best boys! Kael looked so cool today.',
     createdAt: new Date(Date.now() - 10800000).toISOString(),
@@ -117,7 +117,7 @@ const INITIAL_USERS: UserProfile[] = [
   { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true, bio: 'Founding CEO of CIEL Entertainment. Welcome to the Skyverse.', avatarUrl: 'https://picsum.photos/seed/ceo/200' },
   { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true, bio: 'Main vocalist of BONFIRE. Singing for the stars.', avatarUrl: 'https://picsum.photos/seed/kael/200' },
   { id: 'user-leo', username: 'Leo_Bonfire', role: 'artist', isVerified: true, bio: 'Main dancer of BONFIRE. Dancing with passion.', avatarUrl: 'https://picsum.photos/seed/leo/200' },
-  { id: 'fan-1', username: 'SkyFan_99', role: 'fan', isVerified: false, hasPremiumDM: true, bio: 'Just a dreamer living in the CIEL world.', avatarUrl: 'https://picsum.photos/seed/fan1/200' }
+  { id: 'fan-1', username: 'SkyFan_99', role: 'admin', isVerified: true, hasPremiumDM: true, bio: 'Just a dreamer living in the CIEL world.', avatarUrl: 'https://picsum.photos/seed/fan1/200' }
 ];
 
 export class SkyverseStore {
