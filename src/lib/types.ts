@@ -1,0 +1,87 @@
+export type UserRole = 'fan' | 'artist' | 'admin';
+
+export interface UserProfile {
+  id: string;
+  username: string;
+  role: UserRole;
+  isVerified: boolean;
+  avatarUrl?: string;
+  bio?: string;
+  hasPremiumDM?: boolean;
+}
+
+export interface Community {
+  id: string;
+  name: string;
+  slogan: string;
+  description: string;
+  logoUrl: string;
+  bannerUrl: string;
+  membersInfo: string;
+  artistIds: string[];
+}
+
+export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media';
+
+export interface Post {
+  id: string;
+  communityId: string;
+  authorId: string;
+  authorName: string;
+  authorRole: UserRole;
+  authorAvatar?: string;
+  type: PostType;
+  content: string;
+  imageUrl?: string;
+  createdAt: string;
+  likes: number;
+  commentsCount: number;
+}
+
+export interface Comment {
+  id: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface FanLetter {
+  id: string;
+  communityId: string;
+  fanId: string;
+  fanName: string;
+  artistId?: string; // Optional: specific artist in a group
+  content: string;
+  createdAt: string;
+}
+
+export interface LiveStream {
+  id: string;
+  communityId: string;
+  artistId: string;
+  artistName: string;
+  title: string;
+  isLive: boolean;
+  replayUrl?: string;
+  thumbnailUrl: string;
+  createdAt: string;
+}
+
+export interface DMRequest {
+  id: string;
+  senderId: string;
+  senderName: string;
+  receiverId: string;
+  status: 'pending' | 'accepted' | 'rejected';
+  createdAt: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  requestId: string;
+  senderId: string;
+  content: string;
+  createdAt: string;
+}

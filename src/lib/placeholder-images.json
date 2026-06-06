@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "bonfire-logo",
+      "description": "BONFIRE Logo",
+      "imageUrl": "https://picsum.photos/seed/bonfire/400/400",
+      "imageHint": "fire logo"
+    },
+    {
+      "id": "x-hare-logo",
+      "description": "X-HARE Logo",
+      "imageUrl": "https://picsum.photos/seed/xhare/400/400",
+      "imageHint": "rabbit bunny"
+    },
+    {
+      "id": "luvit-logo",
+      "description": "LUVIT Logo",
+      "imageUrl": "https://picsum.photos/seed/luvit/400/400",
+      "imageHint": "heart love"
+    },
+    {
+      "id": "twinkle-logo",
+      "description": "TWINKLE Logo",
+      "imageUrl": "https://picsum.photos/seed/twinkle/400/400",
+      "imageHint": "stars sparkle"
+    },
+    {
+      "id": "vanta-logo",
+      "description": "VANTA Logo",
+      "imageUrl": "https://picsum.photos/seed/vanta/400/400",
+      "imageHint": "dark aesthetic"
+    },
+    {
+      "id": "cyon-logo",
+      "description": "CY:ON Logo",
+      "imageUrl": "https://picsum.photos/seed/cyon/400/400",
+      "imageHint": "cyberpunk logo"
+    },
+    {
+      "id": "axxis-logo",
+      "description": "AXXIS Logo",
+      "imageUrl": "https://picsum.photos/seed/axxis/400/400",
+      "imageHint": "abstract geometry"
+    },
+    {
+      "id": "banner-default",
+      "description": "Sky Banner",
+      "imageUrl": "https://picsum.photos/seed/sky/1200/400",
+      "imageHint": "blue sky"
+    }
+  ]
 }
