@@ -46,9 +46,21 @@ const INITIAL_POSTS: Post[] = [
     type: 'artist',
     content: 'Had a great practice today! Can\'t wait to see you all at the concert.',
     imageUrl: 'https://picsum.photos/seed/practice/600/400',
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 3600000).toISOString(),
     likes: 1250,
     commentsCount: 45
+  },
+  {
+    id: 'p3',
+    communityId: '1',
+    authorId: 'admin-ciel',
+    authorName: 'CEO_CIEL',
+    authorRole: 'admin',
+    type: 'announcement',
+    content: 'BIG NEWS! BONFIRE\'s world tour dates have been released. Check the schedule now!',
+    createdAt: new Date(Date.now() - 7200000).toISOString(),
+    likes: 5400,
+    commentsCount: 890
   },
   {
     id: 'p2',
@@ -58,9 +70,46 @@ const INITIAL_POSTS: Post[] = [
     authorRole: 'fan',
     type: 'fan',
     content: 'BONFIRE best boys! Kael looked so cool today.',
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 10800000).toISOString(),
     likes: 34,
     commentsCount: 2
+  },
+  {
+    id: 'p4',
+    communityId: '2',
+    authorId: 'user-mina',
+    authorName: 'Mina',
+    authorRole: 'artist',
+    type: 'media',
+    content: 'Behind the scenes from our latest MV shoot! 🐰✨',
+    imageUrl: 'https://picsum.photos/seed/mv-shoot/600/800',
+    createdAt: new Date(Date.now() - 86400000).toISOString(),
+    likes: 890,
+    commentsCount: 12
+  }
+];
+
+const INITIAL_LIVES: LiveStream[] = [
+  {
+    id: 'l1',
+    communityId: '1',
+    artistId: 'user-kael',
+    artistName: 'Kael',
+    title: 'Late Night Singing & Q&A',
+    isLive: true,
+    thumbnailUrl: 'https://picsum.photos/seed/live1/800/450',
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 'l2',
+    communityId: '2',
+    artistId: 'user-mina',
+    artistName: 'Mina',
+    title: 'X-HARE Dance Practice (Uncut)',
+    isLive: false,
+    replayUrl: '#',
+    thumbnailUrl: 'https://picsum.photos/seed/live2/800/450',
+    createdAt: new Date(Date.now() - 172800000).toISOString()
   }
 ];
 
@@ -76,7 +125,7 @@ export class SkyverseStore {
   private posts: Post[] = [...INITIAL_POSTS];
   private users: UserProfile[] = [...INITIAL_USERS];
   private fanLetters: FanLetter[] = [];
-  private lives: LiveStream[] = [];
+  private lives: LiveStream[] = [...INITIAL_LIVES];
   private dmRequests: DMRequest[] = [
     {
       id: 'dm1',
@@ -99,6 +148,7 @@ export class SkyverseStore {
   deleteCommunity(id: string) { this.communities = this.communities.filter(c => c.id !== id); }
 
   getPosts(communityId: string) { return this.posts.filter(p => p.communityId === communityId); }
+  getAllPosts() { return [...this.posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); }
   addPost(p: Post) { this.posts.unshift(p); }
   deletePost(id: string) { this.posts = this.posts.filter(p => p.id !== id); }
 
@@ -114,7 +164,10 @@ export class SkyverseStore {
   getFanLetters(communityId: string) { return this.fanLetters.filter(f => f.communityId === communityId); }
   addFanLetter(f: FanLetter) { this.fanLetters.unshift(f); }
 
-  getLives(communityId: string) { return this.lives.filter(l => l.communityId === communityId); }
+  getLives(communityId?: string) { 
+    if (communityId) return this.lives.filter(l => l.communityId === communityId); 
+    return this.lives;
+  }
   addLive(l: LiveStream) { this.lives.unshift(l); }
 
   getDMRequests(userId: string) { 
