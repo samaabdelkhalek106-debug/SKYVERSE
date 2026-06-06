@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { Home, MessageCircle, User, Settings, Bell, Sparkles, Orbit } from 'lucide-react';
+import { Home, MessageCircle, User, Settings, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState, useEffect } from 'react';
 import { store } from '@/lib/store';
 import { UserProfile } from '@/lib/types';
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -15,14 +14,15 @@ interface AppShellProps {
 
 export default function AppShell({ children, userRole }: AppShellProps) {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [logo, setLogo] = useState('');
 
   useEffect(() => {
     const user = store.getUser('fan-1');
     if (user) setCurrentUser(user);
+    setLogo(store.getAppLogo());
   }, []);
 
   const currentRole = userRole || currentUser?.role || 'fan';
-  const logo = PlaceHolderImages.find(img => img.id === 'app-logo-main')?.imageUrl || '';
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -31,9 +31,13 @@ export default function AppShell({ children, userRole }: AppShellProps) {
         <div className="container flex h-16 items-center justify-between px-4 mx-auto max-w-5xl">
           <Link href="/" className="flex items-center gap-3 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md transform group-hover:scale-110 transition-transform">
-              <Image src={logo} alt="Skyverse" fill className="object-cover" />
+              {logo ? (
+                <Image src={logo} alt="Skyverse" fill className="object-cover" />
+              ) : (
+                <div className="w-full h-full bg-primary flex items-center justify-center font-black text-accent">S</div>
+              )}
             </div>
-            <div className="flex flex-col -gap-1">
+            <div className="flex flex-col">
               <span className="text-xl font-black font-headline text-accent tracking-tighter leading-none">SKYVERSE</span>
               <span className="text-[8px] font-bold text-primary-foreground tracking-[0.2em] uppercase opacity-60">Ciel Entertainment</span>
             </div>

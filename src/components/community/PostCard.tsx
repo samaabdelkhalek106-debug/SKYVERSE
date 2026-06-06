@@ -2,7 +2,7 @@ import { Post } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User } from 'lucide-react';
+import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User, Play } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
@@ -21,9 +21,11 @@ export default function PostCard({ post, onLike, onComment }: PostCardProps) {
   const isFanLetter = post.type === 'fanletter';
 
   const handleDownload = () => {
+    // In a real app, this would trigger a browser download. 
+    // For the prototype, we simulate the action.
     toast({
       title: "Content Downloaded",
-      description: "Media has been saved to your device cache."
+      description: "Media content saved to your device gallery."
     });
   };
 
@@ -55,7 +57,7 @@ export default function PostCard({ post, onLike, onComment }: PostCardProps) {
           </div>
         </div>
         <div className="flex items-center gap-1">
-          {post.imageUrl && (
+          {(post.imageUrl || post.videoUrl) && (
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full" onClick={handleDownload}>
               <Download className="w-4 h-4" />
             </Button>
@@ -80,13 +82,20 @@ export default function PostCard({ post, onLike, onComment }: PostCardProps) {
         </p>
         
         {post.imageUrl && (
-          <div className="relative aspect-video w-full rounded-2xl overflow-hidden mt-3 shadow-inner">
+          <div className="relative aspect-video w-full rounded-2xl overflow-hidden mt-3 shadow-inner group">
             <Image 
               src={post.imageUrl} 
               alt="Post content" 
               fill 
               className="object-cover"
             />
+          </div>
+        )}
+
+        {post.videoUrl && (
+          <div className="relative aspect-video w-full rounded-2xl overflow-hidden mt-3 shadow-inner bg-black flex items-center justify-center">
+            <Play className="w-12 h-12 text-white/50" />
+            <span className="absolute bottom-4 right-4 bg-black/60 text-white text-[10px] px-2 py-1 rounded">VIDEO</span>
           </div>
         )}
       </CardContent>

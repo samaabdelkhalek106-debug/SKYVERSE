@@ -17,6 +17,14 @@ export interface Member {
   imageUrl?: string;
 }
 
+export interface SocialHighlight {
+  id: string;
+  platform: 'Instagram' | 'YouTube' | 'TikTok' | 'Twitter';
+  url: string;
+  previewUrl: string;
+  title: string;
+}
+
 export interface Community {
   id: string;
   name: string;
@@ -27,7 +35,7 @@ export interface Community {
   membersInfo: string;
   artistIds: string[];
   members?: Member[];
-  socialHighlights?: { platform: string; url: string; previewUrl: string }[];
+  socialHighlights?: SocialHighlight[];
 }
 
 export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media' | 'fanletter';
@@ -53,41 +61,6 @@ export interface Post {
   };
 }
 
-export interface Comment {
-  id: string;
-  postId: string;
-  authorId: string;
-  authorName: string;
-  content: string;
-  createdAt: string;
-}
-
-export interface FanLetter {
-  id: string;
-  communityId: string;
-  fanId: string;
-  fanName: string;
-  recipientMemberId: string;
-  recipientMemberName: string;
-  content: string;
-  background: string;
-  stickers: string[];
-  imageUrl?: string;
-  createdAt: string;
-}
-
-export interface LiveStream {
-  id: string;
-  communityId: string;
-  artistId: string;
-  artistName: string;
-  title: string;
-  isLive: boolean;
-  replayUrl?: string;
-  thumbnailUrl: string;
-  createdAt: string;
-}
-
 export interface DMRequest {
   id: string;
   senderId: string;
@@ -96,13 +69,5 @@ export interface DMRequest {
   receiverName: string;
   receiverAvatar?: string;
   status: 'pending' | 'accepted' | 'rejected';
-  createdAt: string;
-}
-
-export interface ChatMessage {
-  id: string;
-  requestId: string;
-  senderId: string;
-  content: string;
   createdAt: string;
 }
