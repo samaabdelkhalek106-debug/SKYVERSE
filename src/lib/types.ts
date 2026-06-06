@@ -10,6 +10,13 @@ export interface UserProfile {
   hasPremiumDM?: boolean;
 }
 
+export interface Member {
+  id: string;
+  name: string;
+  role?: string;
+  imageUrl?: string;
+}
+
 export interface Community {
   id: string;
   name: string;
@@ -19,6 +26,7 @@ export interface Community {
   bannerUrl: string;
   membersInfo: string;
   artistIds: string[];
+  members?: Member[];
 }
 
 export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media';
@@ -74,6 +82,8 @@ export interface DMRequest {
   senderId: string;
   senderName: string;
   receiverId: string;
+  receiverName: string;
+  receiverAvatar?: string;
   status: 'pending' | 'accepted' | 'rejected';
   createdAt: string;
 }

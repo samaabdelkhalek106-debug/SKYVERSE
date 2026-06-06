@@ -1,22 +1,24 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { store } from '@/lib/store';
-import { Community, Post, UserProfile } from '@/lib/types';
+import { Community, Post, UserProfile, Member, DMRequest } from '@/lib/types';
 import PostCard from '@/components/community/PostCard';
 import { Button } from '@/components/ui/button';
-import { PenSquare, Send, Radio, MessageCircle } from 'lucide-react';
+import { PenSquare, Send, Radio, MessageCircle, Star, Users } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { moderateContent } from '@/ai/flows/admin-content-moderation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default function CommunityPage() {
   const params = useParams();
+  const router = useRouter();
   const communityId = params.id as string;
   const { toast } = useToast();
 
@@ -28,8 +30,6 @@ export default function CommunityPage() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
-    // In a real app, this would be the logged-in user session
-    // For this prototype, we'll try to find the user in the store
     const user = store.getUser('user-kael') || store.getUser('fan-1');
     if (user) setCurrentUser(user);
 
@@ -44,7 +44,6 @@ export default function CommunityPage() {
   const handlePostSubmit = async () => {
     if (!newPostContent.trim() || !currentUser) return;
 
-    // AI Moderation
     const moderationResult = await moderateContent({
       content: newPostContent,
       contentType: 'post',
@@ -85,6 +84,35 @@ export default function CommunityPage() {
     });
   };
 
+  const handleMessageMember = (member: Member) => {
+    if (!currentUser) return;
+    
+    // Check if DM exists
+    const existingDMs = store.getDMRequests(currentUser.id);
+    const existing = existingDMs.find(dm => dm.receiverId === member.id || dm.senderId === member.id);
+
+    if (existing) {
+      router.push('/dms');
+    } else {
+      const newRequest: DMRequest = {
+        id: Math.random().toString(36).substr(2, 9),
+        senderId: currentUser.id,
+        senderName: currentUser.username,
+        receiverId: member.id,
+        receiverName: member.name,
+        receiverAvatar: member.imageUrl,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+      store.addDMRequest(newRequest);
+      toast({
+        title: "Request Sent",
+        description: `A DM request has been sent to ${member.name}.`
+      });
+      router.push('/dms');
+    }
+  };
+
   if (!community && !isLoading) return <div>Community not found</div>;
   if (isLoading) return <div className="p-8 text-center">Loading...</div>;
 
@@ -93,13 +121,11 @@ export default function CommunityPage() {
   return (
     <AppShell userRole={currentUser?.role}>
       <div className="relative">
-        {/* Banner */}
         <div className="relative h-48 md:h-64 w-full">
           <Image src={community?.bannerUrl || ''} alt="Banner" fill className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
         </div>
 
-        {/* Community Info Overlay */}
         <div className="px-4 -mt-12 relative z-10 flex flex-col items-center">
           <div className="w-24 h-24 rounded-[2rem] bg-white p-1 shadow-xl border-4 border-background overflow-hidden relative">
             <Image src={community?.logoUrl || ''} alt="Logo" fill className="object-cover" />
@@ -111,14 +137,9 @@ export default function CommunityPage() {
             <Button size="sm" variant="default" className="rounded-full px-6 bg-primary text-primary-foreground hover:opacity-90">
               Join
             </Button>
-            <Button size="sm" variant="outline" className="rounded-full px-4 border-accent text-accent hover:bg-accent/5">
-              <MessageCircle className="w-4 h-4 mr-2" />
-              Request DM
-            </Button>
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="sticky top-16 z-40 bg-background/95 backdrop-blur">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="overflow-x-auto no-scrollbar border-b">
@@ -136,7 +157,6 @@ export default function CommunityPage() {
             </div>
 
             <div className="max-w-2xl mx-auto py-6 px-4">
-              {/* Post Creation Area - Visible for Artists on Artist tab, or Fans on Fan tab */}
               {((activeTab === 'fan' && !userIsArtist) || (activeTab === 'artist' && userIsArtist)) && (
                 <div className="bg-white rounded-3xl p-4 shadow-sm mb-6 border border-primary/20">
                   <div className="flex items-center gap-2 mb-3 px-1">
@@ -160,47 +180,59 @@ export default function CommunityPage() {
                 </div>
               )}
 
-              <TabsContent value="highlight" className="mt-0">
-                <div className="bg-white rounded-3xl p-6 mb-6 shadow-sm border border-primary/30">
+              <TabsContent value="highlight" className="mt-0 space-y-6">
+                <div className="bg-white rounded-3xl p-6 shadow-sm border border-primary/30">
                   <h3 className="font-headline font-bold text-lg mb-3 flex items-center gap-2 text-accent">
-                    <PenSquare className="w-5 h-5" />
-                    Member Introduction
+                    <Star className="w-5 h-5" />
+                    About {community?.name}
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                    {community?.membersInfo}
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                    {community?.description}
                   </p>
                 </div>
-                {posts.filter(p => p.type === 'highlight' || p.type === 'announcement').map(post => (
-                  <PostCard key={post.id} post={post} />
-                ))}
-                {posts.filter(p => p.type === 'highlight' || p.type === 'announcement').length === 0 && (
-                  <div className="text-center py-12 text-muted-foreground">
-                    No highlight content yet.
+
+                <div className="space-y-4">
+                  <h3 className="font-headline font-bold text-lg flex items-center gap-2 text-accent px-2">
+                    <Users className="w-5 h-5" />
+                    Meet the Members
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {community?.members?.map((member) => (
+                      <Card key={member.id} className="border-none shadow-sm rounded-3xl overflow-hidden bg-white hover:shadow-md transition-shadow border border-primary/10">
+                        <div className="flex p-4 gap-4 items-center">
+                          <Avatar className="w-16 h-16 border-2 border-primary/20">
+                            <AvatarImage src={member.imageUrl} className="object-cover" />
+                            <AvatarFallback>{member.name[0]}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-accent truncate">{member.name}</h4>
+                            <p className="text-xs text-muted-foreground mb-2">{member.role}</p>
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              className="rounded-full h-8 text-[10px] border-primary text-primary hover:bg-primary/5 w-full"
+                              onClick={() => handleMessageMember(member)}
+                            >
+                              <MessageCircle className="w-3 h-3 mr-1" /> Message {member.name}
+                            </Button>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
                   </div>
-                )}
+                </div>
               </TabsContent>
 
               <TabsContent value="fan" className="mt-0 space-y-4">
                 {posts.filter(p => p.type === 'fan').map(post => (
                   <PostCard key={post.id} post={post} />
                 ))}
-                {posts.filter(p => p.type === 'fan').length === 0 && (
-                  <div className="text-center py-12 text-muted-foreground">
-                    No fan posts yet. Be the first!
-                  </div>
-                )}
               </TabsContent>
 
               <TabsContent value="artist" className="mt-0 space-y-4">
-                {posts.filter(p => p.type === 'artist').length > 0 ? (
-                  posts.filter(p => p.type === 'artist').map(post => (
-                    <PostCard key={post.id} post={post} />
-                  ))
-                ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    Wait for artists to post their updates!
-                  </div>
-                )}
+                {posts.filter(p => p.type === 'artist').map(post => (
+                  <PostCard key={post.id} post={post} />
+                ))}
               </TabsContent>
 
               <TabsContent value="media" className="mt-0">
@@ -210,11 +242,6 @@ export default function CommunityPage() {
                       <Image src={post.imageUrl!} alt="Media" fill className="object-cover group-hover:scale-105 transition-transform" />
                     </div>
                   ))}
-                  {posts.filter(p => p.imageUrl).length === 0 && (
-                    <div className="col-span-2 text-center py-12 text-muted-foreground">
-                      No media shared yet.
-                    </div>
-                  )}
                 </div>
               </TabsContent>
 
@@ -237,27 +264,6 @@ export default function CommunityPage() {
                     </div>
                     <div className="absolute bottom-4 left-4">
                       <h4 className="text-white font-bold text-xl drop-shadow-md">Kael's Late Night Talk</h4>
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
-                        <Radio className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="font-headline font-bold text-lg mb-4 text-accent">Past Livestreams</h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      {Array.from({ length: 2 }).map((_, i) => (
-                        <div key={i} className="space-y-2 cursor-pointer group">
-                          <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-200">
-                             <Image src={`https://picsum.photos/seed/replay${i}/400/225`} alt="Replay" fill className="object-cover group-hover:scale-105 transition-transform" />
-                             <span className="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] px-1.5 rounded">45:12</span>
-                          </div>
-                          <h5 className="font-semibold text-sm line-clamp-1 text-accent">Practice Room Cam #{i+1}</h5>
-                          <p className="text-[10px] text-muted-foreground">2 weeks ago</p>
-                        </div>
-                      ))}
                     </div>
                   </div>
                 </div>

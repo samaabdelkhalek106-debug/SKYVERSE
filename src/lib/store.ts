@@ -1,4 +1,4 @@
-import { Community, UserProfile, Post, FanLetter, LiveStream, DMRequest, ChatMessage, UserRole } from './types';
+import { Community, UserProfile, Post, FanLetter, LiveStream, DMRequest, ChatMessage, UserRole, Member } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 // Initial Mock Data
@@ -11,7 +11,13 @@ const INITIAL_COMMUNITIES: Community[] = [
     logoUrl: PlaceHolderImages.find(i => i.id === 'bonfire-logo')?.imageUrl || '',
     bannerUrl: PlaceHolderImages.find(i => i.id === 'banner-default')?.imageUrl || '',
     membersInfo: 'Kael, Leo, Shin, Haru',
-    artistIds: ['user-kael', 'user-leo']
+    artistIds: ['user-kael', 'user-leo'],
+    members: [
+      { id: 'user-kael', name: 'Kael', role: 'Main Vocal', imageUrl: 'https://picsum.photos/seed/kael/400/400' },
+      { id: 'user-leo', name: 'Leo', role: 'Main Dancer', imageUrl: 'https://picsum.photos/seed/leo/400/400' },
+      { id: 'member-shin', name: 'Shin', role: 'Rapper', imageUrl: 'https://picsum.photos/seed/shin/400/400' },
+      { id: 'member-haru', name: 'Haru', role: 'Visual', imageUrl: 'https://picsum.photos/seed/haru/400/400' }
+    ]
   },
   {
     id: '2',
@@ -21,17 +27,12 @@ const INITIAL_COMMUNITIES: Community[] = [
     logoUrl: PlaceHolderImages.find(i => i.id === 'x-hare-logo')?.imageUrl || '',
     bannerUrl: PlaceHolderImages.find(i => i.id === 'banner-default')?.imageUrl || '',
     membersInfo: 'Mina, Yuki, Sora',
-    artistIds: ['user-mina']
-  },
-  {
-    id: '3',
-    name: 'LUVIT',
-    slogan: 'Sweet love for you!',
-    description: 'Spreading love through music.',
-    logoUrl: PlaceHolderImages.find(i => i.id === 'luvit-logo')?.imageUrl || '',
-    bannerUrl: PlaceHolderImages.find(i => i.id === 'banner-default')?.imageUrl || '',
-    membersInfo: 'Rina, Hana, Lia',
-    artistIds: ['user-rina']
+    artistIds: ['user-mina'],
+    members: [
+      { id: 'user-mina', name: 'Mina', role: 'Leader', imageUrl: 'https://picsum.photos/seed/mina/400/400' },
+      { id: 'member-yuki', name: 'Yuki', role: 'Vocals', imageUrl: 'https://picsum.photos/seed/yuki/400/400' },
+      { id: 'member-sora', name: 'Sora', role: 'Vocals', imageUrl: 'https://picsum.photos/seed/sora/400/400' }
+    ]
   }
 ];
 
@@ -66,17 +67,28 @@ const INITIAL_POSTS: Post[] = [
 const INITIAL_USERS: UserProfile[] = [
   { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true, bio: 'Founding CEO of CIEL Entertainment. Welcome to the Skyverse.', avatarUrl: 'https://picsum.photos/seed/ceo/200' },
   { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true, bio: 'Main vocalist of BONFIRE. Singing for the stars.', avatarUrl: 'https://picsum.photos/seed/kael/200' },
+  { id: 'user-leo', username: 'Leo_Bonfire', role: 'artist', isVerified: true, bio: 'Main dancer of BONFIRE. Dancing with passion.', avatarUrl: 'https://picsum.photos/seed/leo/200' },
   { id: 'fan-1', username: 'SkyFan_99', role: 'fan', isVerified: false, hasPremiumDM: true, bio: 'Just a dreamer living in the CIEL world.', avatarUrl: 'https://picsum.photos/seed/fan1/200' }
 ];
 
-// Persistent-ish Mock Store (In-memory for session)
 export class SkyverseStore {
   private communities: Community[] = [...INITIAL_COMMUNITIES];
   private posts: Post[] = [...INITIAL_POSTS];
   private users: UserProfile[] = [...INITIAL_USERS];
   private fanLetters: FanLetter[] = [];
   private lives: LiveStream[] = [];
-  private dmRequests: DMRequest[] = [];
+  private dmRequests: DMRequest[] = [
+    {
+      id: 'dm1',
+      senderId: 'fan-1',
+      senderName: 'SkyFan_99',
+      receiverId: 'user-kael',
+      receiverName: 'Kael',
+      receiverAvatar: 'https://picsum.photos/seed/kael/100/100',
+      status: 'accepted',
+      createdAt: new Date().toISOString()
+    }
+  ];
 
   getCommunities() { return this.communities; }
   getCommunity(id: string) { return this.communities.find(c => c.id === id); }
@@ -105,11 +117,10 @@ export class SkyverseStore {
   getLives(communityId: string) { return this.lives.filter(l => l.communityId === communityId); }
   addLive(l: LiveStream) { this.lives.unshift(l); }
 
-  getDMRequests(receiverId: string) { return this.dmRequests.filter(r => r.receiverId === receiverId); }
-  addDMRequest(r: DMRequest) { this.dmRequests.push(r); }
-  updateDMStatus(id: string, status: 'accepted' | 'rejected') {
-    this.dmRequests = this.dmRequests.map(r => r.id === id ? { ...r, status } : r);
+  getDMRequests(userId: string) { 
+    return this.dmRequests.filter(r => r.senderId === userId || r.receiverId === userId); 
   }
+  addDMRequest(r: DMRequest) { this.dmRequests.push(r); }
 }
 
 export const store = new SkyverseStore();
