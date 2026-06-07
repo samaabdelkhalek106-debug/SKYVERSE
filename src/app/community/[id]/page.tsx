@@ -175,6 +175,8 @@ export default function CommunityPage() {
 
   const dynamicBrandColor = community?.brandColor || '#d5e8f6';
   const dynamicAccentColor = community?.accentColor || '#092a43';
+  const dynamicJoinText = community?.joinButtonText || "Join Community";
+  const dynamicFanText = community?.fanLabelText || "Fans";
 
   return (
     <AppShell userRole={currentUser?.role}>
@@ -199,7 +201,7 @@ export default function CommunityPage() {
           <div className="flex items-center gap-6 mt-4">
             <div className="flex flex-col items-center">
               <span className="text-xl font-bold" style={{ color: dynamicBrandColor }}>{fanCount.toLocaleString()}</span>
-              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Fans</span>
+              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">{dynamicFanText}</span>
             </div>
             <Button 
               onClick={handleJoinToggle}
@@ -210,7 +212,7 @@ export default function CommunityPage() {
                 isJoined ? "border-2" : "hover:opacity-90"
               )}
             >
-              {isJoined ? <span className="flex items-center gap-2"><UserCheck className="w-4 h-4" /> Joined</span> : "Join Community"}
+              {isJoined ? <span className="flex items-center gap-2"><UserCheck className="w-4 h-4" /> Joined</span> : dynamicJoinText}
             </Button>
           </div>
         </div>
@@ -300,13 +302,6 @@ export default function CommunityPage() {
                 )}
               </ShadcnTabsContent>
 
-              <ShadcnTabsContent value="fan letter" className="space-y-4">
-                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
-                 {posts.filter(p => p.type === 'fanletter').length === 0 && (
-                  <div className="text-center py-12 text-muted-foreground">No fan letters yet. Send one to your idol!</div>
-                )}
-              </ShadcnTabsContent>
-
               <ShadcnTabsContent value="artist" className="space-y-6">
                 {/* Moments / Stories Section */}
                 <div className="space-y-4">
@@ -353,24 +348,11 @@ export default function CommunityPage() {
                 </div>
               </ShadcnTabsContent>
 
-              <ShadcnTabsContent value="media" className="space-y-4">
-                {userIsAdmin && (
-                  <Card className="p-4 rounded-3xl border-dashed border-2 bg-primary/5 mb-4" style={{ borderColor: `${dynamicBrandColor}66` }}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: dynamicBrandColor }}>
-                          <ImageIcon className="w-5 h-5" style={{ color: dynamicAccentColor }} />
-                        </div>
-                        <div>
-                          <p className="font-bold text-sm">Post Official Media</p>
-                          <p className="text-xs text-muted-foreground">Admins only can post here.</p>
-                        </div>
-                      </div>
-                      <Button onClick={() => setIsActionOpen(true)} className="rounded-full text-white h-10 px-6" style={{ backgroundColor: dynamicAccentColor }}>Upload</Button>
-                    </div>
-                  </Card>
+              <ShadcnTabsContent value="fan letter" className="space-y-4">
+                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
+                 {posts.filter(p => p.type === 'fanletter').length === 0 && (
+                  <div className="text-center py-12 text-muted-foreground">No fan letters yet. Send one to your idol!</div>
                 )}
-                {posts.filter(p => p.type === 'media').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="live" className="space-y-8">
@@ -443,6 +425,26 @@ export default function CommunityPage() {
                      ))}
                    </div>
                 </div>
+              </ShadcnTabsContent>
+
+              <ShadcnTabsContent value="media" className="space-y-4">
+                {userIsAdmin && (
+                  <Card className="p-4 rounded-3xl border-dashed border-2 bg-primary/5 mb-4" style={{ borderColor: `${dynamicBrandColor}66` }}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: dynamicBrandColor }}>
+                          <ImageIcon className="w-5 h-5" style={{ color: dynamicAccentColor }} />
+                        </div>
+                        <div>
+                          <p className="font-bold text-sm">Post Official Media</p>
+                          <p className="text-xs text-muted-foreground">Admins only can post here.</p>
+                        </div>
+                      </div>
+                      <Button onClick={() => setIsActionOpen(true)} className="rounded-full text-white h-10 px-6" style={{ backgroundColor: dynamicAccentColor }}>Upload</Button>
+                    </div>
+                  </Card>
+                )}
+                {posts.filter(p => p.type === 'media').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
               </ShadcnTabsContent>
             </div>
           </ShadcnTabs>

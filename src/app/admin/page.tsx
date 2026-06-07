@@ -27,7 +27,7 @@ export default function AdminDashboard() {
   const [heroSubtext, setHeroSubtext] = useState('');
   
   const [newCommunity, setNewCommunity] = useState<Partial<Community>>({
-    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43'
+    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43', joinButtonText: 'Join Community', fanLabelText: 'Fans'
   });
 
   const [editingCommunity, setEditingCommunity] = useState<Community | null>(null);
@@ -133,11 +133,13 @@ export default function AdminDashboard() {
       socialHighlights: newCommunity.socialHighlights || [],
       nameColor: newCommunity.nameColor || '#092a43',
       brandColor: newCommunity.brandColor || '#d5e8f6',
-      accentColor: newCommunity.accentColor || '#092a43'
+      accentColor: newCommunity.accentColor || '#092a43',
+      joinButtonText: newCommunity.joinButtonText || 'Join Community',
+      fanLabelText: newCommunity.fanLabelText || 'Fans'
     };
     store.addCommunity(comm);
     setCommunities([...communities, comm]);
-    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43' });
+    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43', joinButtonText: 'Join Community', fanLabelText: 'Fans' });
     toast({ title: "Community Created", description: `${comm.name} is now live.` });
   };
 
@@ -256,6 +258,17 @@ export default function AdminDashboard() {
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
+                        <Label className="font-bold">Join Button Text</Label>
+                        <Input value={newCommunity.joinButtonText} onChange={e => setNewCommunity({...newCommunity, joinButtonText: e.target.value})} placeholder="e.g. Join Community" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="font-bold">Fans Label Text</Label>
+                        <Input value={newCommunity.fanLabelText} onChange={e => setNewCommunity({...newCommunity, fanLabelText: e.target.value})} placeholder="e.g. Fans" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
                         <Label className="font-bold flex items-center gap-2"><Palette className="w-4 h-4" /> Name Color</Label>
                         <div className="flex items-center gap-3">
                           <Input type="color" value={newCommunity.nameColor} onChange={e => setNewCommunity({...newCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
@@ -368,6 +381,16 @@ export default function AdminDashboard() {
                                     <Input type="color" value={editingCommunity.nameColor} onChange={e => setEditingCommunity({...editingCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
                                     <span className="text-xs font-mono">{editingCommunity.nameColor}</span>
                                   </div>
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                  <Label>Join Button Text</Label>
+                                  <Input value={editingCommunity.joinButtonText} onChange={e => setEditingCommunity({...editingCommunity, joinButtonText: e.target.value})} />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label>Fans Label Text</Label>
+                                  <Input value={editingCommunity.fanLabelText} onChange={e => setEditingCommunity({...editingCommunity, fanLabelText: e.target.value})} />
                                 </div>
                               </div>
                               <div className="grid grid-cols-2 gap-4">

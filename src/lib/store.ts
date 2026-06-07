@@ -14,6 +14,8 @@ const INITIAL_COMMUNITIES: Community[] = [
     nameColor: '#092a43',
     brandColor: '#d5e8f6',
     accentColor: '#092a43',
+    joinButtonText: 'Join Community',
+    fanLabelText: 'Fans',
     members: [
       { id: 'user-kael', name: 'Kael', description: 'The power vocal who can reach any high note with ease.', imageUrl: 'https://picsum.photos/seed/kael/400/400' },
       { id: 'user-leo', name: 'Leo', description: 'Precision dancer known for his sharp movements and charisma.', imageUrl: 'https://picsum.photos/seed/leo/400/400' }

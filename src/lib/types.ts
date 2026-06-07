@@ -42,6 +42,8 @@ export interface Community {
   nameColor?: string;
   brandColor?: string;
   accentColor?: string;
+  joinButtonText?: string;
+  fanLabelText?: string;
 }
 
 export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media' | 'fanletter';
