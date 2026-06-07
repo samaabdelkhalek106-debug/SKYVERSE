@@ -7,7 +7,7 @@ import { store } from '@/lib/store';
 import { Community, Post, UserProfile, Member, PostType, LiveStream } from '@/lib/types';
 import PostCard from '@/components/community/PostCard';
 import { Button } from '@/components/ui/button';
-import { PenSquare, Radio, MessageCircle, Star, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages } from 'lucide-react';
+import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -120,11 +120,11 @@ export default function CommunityPage() {
           <ShadcnTabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="overflow-x-auto no-scrollbar border-b">
               <ShadcnTabsList className="bg-transparent h-auto p-0 flex justify-start space-x-6 px-4">
-                {['Highlight', 'Fan', 'Artist', 'Media', 'LIVE', 'Letters'].map((tab) => (
+                {['Highlight', 'Fan', 'Fan Letter', 'Artist', 'Media', 'LIVE'].map((tab) => (
                   <ShadcnTabsTrigger 
                     key={tab} 
                     value={tab.toLowerCase()}
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-accent data-[state=active]:text-accent rounded-none h-12 px-1 text-muted-foreground font-semibold"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-accent data-[state=active]:text-accent rounded-none h-12 px-1 text-muted-foreground font-semibold whitespace-nowrap"
                   >
                     {tab}
                   </ShadcnTabsTrigger>
@@ -187,6 +187,16 @@ export default function CommunityPage() {
 
               <ShadcnTabsContent value="fan" className="space-y-4">
                 {posts.filter(p => p.type === 'fan').map(post => <PostCard key={post.id} post={post} />)}
+                {posts.filter(p => p.type === 'fan').length === 0 && (
+                  <div className="text-center py-12 text-muted-foreground">No fan posts yet. Be the first!</div>
+                )}
+              </ShadcnTabsContent>
+
+              <ShadcnTabsContent value="fan letter" className="space-y-4">
+                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} />)}
+                 {posts.filter(p => p.type === 'fanletter').length === 0 && (
+                  <div className="text-center py-12 text-muted-foreground">No fan letters yet. Send one to your idol!</div>
+                )}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="artist" className="space-y-4">
@@ -195,7 +205,7 @@ export default function CommunityPage() {
 
               <ShadcnTabsContent value="media" className="space-y-4">
                 {userIsAdmin && (
-                  <Card className="p-4 rounded-3xl border-dashed border-2 border-primary/40 bg-primary/5">
+                  <Card className="p-4 rounded-3xl border-dashed border-2 border-primary/40 bg-primary/5 mb-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
@@ -235,6 +245,9 @@ export default function CommunityPage() {
                        </div>
                      </Card>
                    ))}
+                   {lives.filter(l => l.isLive).length === 0 && (
+                     <p className="text-center text-muted-foreground py-8 bg-slate-50 rounded-3xl">No one is live right now. Stay tuned!</p>
+                   )}
                 </div>
 
                 {/* Past Streams */}
@@ -283,10 +296,6 @@ export default function CommunityPage() {
                    </div>
                 </div>
               </ShadcnTabsContent>
-
-              <ShadcnTabsContent value="letters" className="space-y-4">
-                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} />)}
-              </ShadcnTabsContent>
             </div>
           </ShadcnTabs>
         </div>
@@ -320,11 +329,20 @@ export default function CommunityPage() {
                          </div>
                        )}
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                        <Button size="sm" variant="ghost" onClick={() => fileInputRef.current?.click()} className="bg-white/20"><ImageIcon className="w-4 h-4 mr-2" /> Add Media</Button>
                        <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept="image/*,video/*" />
+                       <div className="flex gap-1 overflow-x-auto p-1">
+                          {['bg-pink-100', 'bg-blue-100', 'bg-purple-100', 'bg-yellow-100', 'bg-green-100'].map(bg => (
+                            <div 
+                              key={bg} 
+                              onClick={() => setLetterBg(bg)}
+                              className={cn("w-6 h-6 rounded-full cursor-pointer border-2", bg, letterBg === bg ? 'border-accent' : 'border-transparent')}
+                            />
+                          ))}
+                       </div>
                     </div>
-                    <Button className="w-full bg-accent text-white" onClick={() => { handlePostSubmit('fanletter', letterContent, attachedMedia || undefined); setIsLetterOpen(false); }}>Send Letter</Button>
+                    <Button className="w-full bg-accent text-white h-12 rounded-xl font-bold" onClick={() => { handlePostSubmit('fanletter', letterContent, attachedMedia || undefined); setIsLetterOpen(false); }}>Send Letter</Button>
                 </div>
               </div>
             </DialogContent>
@@ -332,7 +350,7 @@ export default function CommunityPage() {
 
           <Dialog open={isActionOpen} onOpenChange={setIsActionOpen}>
             <DialogTrigger asChild>
-              <Button size="icon" className="w-16 h-16 rounded-full shadow-2xl bg-accent text-white border-4 border-white">
+              <Button size="icon" className="w-16 h-16 rounded-full shadow-2xl bg-accent text-white border-4 border-white transition-transform hover:scale-110">
                 <Plus className="w-8 h-8" />
               </Button>
             </DialogTrigger>
@@ -346,7 +364,7 @@ export default function CommunityPage() {
                 ) : userIsArtist ? (
                   <>
                     <Button className="h-16 rounded-2xl bg-primary text-accent font-bold" onClick={() => { setActiveTab('artist'); setIsActionOpen(false); }}>Artist Update</Button>
-                    <Button variant="outline" className="h-16 rounded-2xl border-red-500 text-red-500 font-bold">Start LIVE</Button>
+                    <Button variant="outline" className="h-16 rounded-2xl border-red-500 text-red-500 font-bold" onClick={() => { setActiveTab('live'); setIsActionOpen(false); }}>Start LIVE</Button>
                   </>
                 ) : (
                   <>
