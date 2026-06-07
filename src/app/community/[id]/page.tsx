@@ -3,12 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/tabs'; // Note: Adjusting path to relative for clarity
 import { store } from '@/lib/store';
-import { Community, Post, UserProfile, Member, PostType } from '@/lib/types';
+import { Community, Post, UserProfile, Member, PostType, LiveStream } from '@/lib/types';
 import PostCard from '@/components/community/PostCard';
 import { Button } from '@/components/ui/button';
-import { PenSquare, Radio, MessageCircle, Star, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe } from 'lucide-react';
+import { PenSquare, Radio, MessageCircle, Star, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -19,6 +18,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { Tabs as ShadcnTabs, TabsContent as ShadcnTabsContent, TabsList as ShadcnTabsList, TabsTrigger as ShadcnTabsTrigger } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 export default function CommunityPage() {
   const params = useParams();
@@ -28,10 +29,12 @@ export default function CommunityPage() {
 
   const [community, setCommunity] = useState<Community | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [lives, setLives] = useState<LiveStream[]>([]);
   const [activeTab, setActiveTab] = useState('highlight');
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [isActionOpen, setIsActionOpen] = useState(false);
   const [isLetterOpen, setIsLetterOpen] = useState(false);
+  const [isTranslationEnabled, setIsTranslationEnabled] = useState(false);
   
   // Letter/Post Creator State
   const [letterContent, setLetterContent] = useState('');
@@ -47,11 +50,13 @@ export default function CommunityPage() {
     if (comm) {
       setCommunity(comm);
       setPosts(store.getPosts(communityId));
+      setLives(store.getLives().filter(l => l.communityId === communityId));
     }
   }, [communityId]);
 
   const handlePostSubmit = (type: PostType = 'fan', content: string = '', mediaUrl?: string) => {
-    if (!content.trim() || !currentUser) return;
+    if (!content.trim() && !mediaUrl) return;
+    if (!currentUser) return;
 
     const isVideo = mediaUrl?.startsWith('data:video');
 
@@ -88,6 +93,7 @@ export default function CommunityPage() {
   };
 
   const userIsArtist = currentUser?.role === 'artist';
+  const userIsAdmin = currentUser?.role === 'admin';
 
   return (
     <AppShell userRole={currentUser?.role}>
@@ -101,7 +107,12 @@ export default function CommunityPage() {
           <div className="w-24 h-24 rounded-[2rem] bg-white p-1 shadow-xl border-4 border-background overflow-hidden relative">
             <Image src={community?.logoUrl || ''} alt="Logo" fill className="object-cover" />
           </div>
-          <h1 className="text-2xl font-bold font-headline mt-3 text-accent">{community?.name}</h1>
+          <h1 
+            className="text-2xl font-bold font-headline mt-3"
+            style={{ color: community?.nameColor || '#092a43' }}
+          >
+            {community?.name}
+          </h1>
           <p className="text-sm text-muted-foreground font-medium italic mb-2">{community?.slogan}</p>
         </div>
 
@@ -109,7 +120,7 @@ export default function CommunityPage() {
           <ShadcnTabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="overflow-x-auto no-scrollbar border-b">
               <ShadcnTabsList className="bg-transparent h-auto p-0 flex justify-start space-x-6 px-4">
-                {['Highlight', 'Fan', 'Artist', 'Letters'].map((tab) => (
+                {['Highlight', 'Fan', 'Artist', 'Media', 'LIVE', 'Letters'].map((tab) => (
                   <ShadcnTabsTrigger 
                     key={tab} 
                     value={tab.toLowerCase()}
@@ -123,7 +134,6 @@ export default function CommunityPage() {
 
             <div className="max-w-2xl mx-auto py-6 px-4 pb-32">
               <ShadcnTabsContent value="highlight" className="mt-0 space-y-8">
-                {/* Social Highlights Promotion */}
                 {community?.socialHighlights && (
                   <div className="space-y-4">
                     <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent">
@@ -183,6 +193,97 @@ export default function CommunityPage() {
                 {posts.filter(p => p.type === 'artist').map(post => <PostCard key={post.id} post={post} />)}
               </ShadcnTabsContent>
 
+              <ShadcnTabsContent value="media" className="space-y-4">
+                {userIsAdmin && (
+                  <Card className="p-4 rounded-3xl border-dashed border-2 border-primary/40 bg-primary/5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+                          <ImageIcon className="text-accent w-5 h-5" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-sm">Post Official Media</p>
+                          <p className="text-xs text-muted-foreground">Admins only can post here.</p>
+                        </div>
+                      </div>
+                      <Button onClick={() => setIsActionOpen(true)} className="rounded-full bg-accent text-white h-10 px-6">Upload</Button>
+                    </div>
+                  </Card>
+                )}
+                {posts.filter(p => p.type === 'media').map(post => <PostCard key={post.id} post={post} />)}
+              </ShadcnTabsContent>
+
+              <ShadcnTabsContent value="live" className="space-y-8">
+                {/* Active Lives */}
+                <div className="space-y-4">
+                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent">
+                     <Radio className="w-5 h-5 text-red-500 animate-pulse" /> Live Now
+                   </h3>
+                   {lives.filter(l => l.isLive).map(live => (
+                     <Card key={live.id} className="relative aspect-video rounded-3xl overflow-hidden group cursor-pointer border-none shadow-xl bg-black">
+                       <Image src={live.thumbnailUrl} alt={live.title} fill className="object-cover opacity-80" />
+                       <div className="absolute inset-0 bg-black/20" />
+                       <div className="absolute top-4 left-4"><Badge variant="destructive">LIVE</Badge></div>
+                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                         <div className="w-16 h-16 bg-white/30 backdrop-blur rounded-full flex items-center justify-center border border-white/50">
+                           <Play className="w-8 h-8 text-white fill-white" />
+                         </div>
+                       </div>
+                       <div className="absolute bottom-6 left-6 right-6">
+                         <h4 className="text-xl font-bold text-white drop-shadow-md">{live.title}</h4>
+                         <p className="text-white/80 font-medium">{live.artistName}</p>
+                       </div>
+                     </Card>
+                   ))}
+                </div>
+
+                {/* Past Streams */}
+                <div className="space-y-4">
+                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent">
+                     <Video className="w-5 h-5" /> Past Streams Archive
+                   </h3>
+                   <div className="grid gap-6">
+                     {lives.filter(l => !l.isLive).map(past => (
+                       <Card key={past.id} className="bg-white rounded-3xl overflow-hidden border-none shadow-sm flex flex-col">
+                         <div className="relative aspect-video">
+                           <img src={past.thumbnailUrl} className="w-full h-full object-cover" />
+                           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                             <Play className="w-10 h-10 text-white fill-white" />
+                           </div>
+                           {past.hasTranslation && (
+                             <Badge className="absolute top-4 right-4 bg-primary text-accent border-none font-bold">
+                               <Languages className="w-3 h-3 mr-1" /> AI Translated
+                             </Badge>
+                           )}
+                         </div>
+                         <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                           <div>
+                             <h4 className="font-bold text-accent">{past.title}</h4>
+                             <p className="text-xs text-muted-foreground">{past.artistName} • Recorded Session</p>
+                           </div>
+                           <div className="flex items-center gap-3 bg-slate-50 p-2 rounded-2xl">
+                             <Label htmlFor={`translation-${past.id}`} className="text-xs font-bold cursor-pointer">Translation</Label>
+                             <Switch 
+                               id={`translation-${past.id}`} 
+                               checked={isTranslationEnabled} 
+                               onCheckedChange={setIsTranslationEnabled}
+                             />
+                           </div>
+                         </div>
+                         {isTranslationEnabled && past.hasTranslation && (
+                           <div className="px-5 pb-5 pt-0">
+                             <div className="bg-primary/10 border border-primary/20 p-4 rounded-2xl text-xs leading-relaxed italic text-accent">
+                               <p className="font-bold mb-1 flex items-center gap-1"><Languages className="w-3 h-3" /> Real-time Subtitles:</p>
+                               "I'm so glad everyone could join today! This concert meant the world to us and we can't wait to see you again soon..."
+                             </div>
+                           </div>
+                         )}
+                       </Card>
+                     ))}
+                   </div>
+                </div>
+              </ShadcnTabsContent>
+
               <ShadcnTabsContent value="letters" className="space-y-4">
                  {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} />)}
               </ShadcnTabsContent>
@@ -237,7 +338,12 @@ export default function CommunityPage() {
             </DialogTrigger>
             <DialogContent className="max-w-sm rounded-[2.5rem] p-8">
               <div className="grid gap-4">
-                {userIsArtist ? (
+                {userIsAdmin ? (
+                  <>
+                    <Button className="h-16 rounded-2xl bg-accent text-white font-bold" onClick={() => { setActiveTab('media'); setIsActionOpen(false); }}>Post Media</Button>
+                    <Button variant="outline" className="h-16 rounded-2xl border-primary text-accent font-bold" onClick={() => { setActiveTab('highlight'); setIsActionOpen(false); }}>Update Highlights</Button>
+                  </>
+                ) : userIsArtist ? (
                   <>
                     <Button className="h-16 rounded-2xl bg-primary text-accent font-bold" onClick={() => { setActiveTab('artist'); setIsActionOpen(false); }}>Artist Update</Button>
                     <Button variant="outline" className="h-16 rounded-2xl border-red-500 text-red-500 font-bold">Start LIVE</Button>

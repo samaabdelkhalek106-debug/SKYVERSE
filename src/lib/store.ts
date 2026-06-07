@@ -11,6 +11,7 @@ const INITIAL_COMMUNITIES: Community[] = [
     bannerUrl: PlaceHolderImages.find(i => i.id === 'banner-default')?.imageUrl || '',
     membersInfo: 'Kael, Leo',
     artistIds: ['user-kael', 'user-leo'],
+    nameColor: '#092a43',
     members: [
       { id: 'user-kael', name: 'Kael', description: 'The power vocal who can reach any high note with ease.', imageUrl: 'https://picsum.photos/seed/kael/400/400' },
       { id: 'user-leo', name: 'Leo', description: 'Precision dancer known for his sharp movements and charisma.', imageUrl: 'https://picsum.photos/seed/leo/400/400' }
@@ -59,7 +60,8 @@ export class SkyverseStore {
   ];
   private users: UserProfile[] = [...INITIAL_USERS];
   private lives: LiveStream[] = [
-    { id: 'live-1', communityId: '1', artistId: 'user-kael', artistName: 'Kael', title: 'Afternoon Chat with Fans', thumbnailUrl: 'https://picsum.photos/seed/live1/600/400', isLive: true }
+    { id: 'live-1', communityId: '1', artistId: 'user-kael', artistName: 'Kael', title: 'Afternoon Chat with Fans', thumbnailUrl: 'https://picsum.photos/seed/live1/600/400', isLive: true },
+    { id: 'past-1', communityId: '1', artistId: 'user-kael', artistName: 'Kael', title: 'Last Week Concert Behind', thumbnailUrl: 'https://picsum.photos/seed/past1/600/400', isLive: false, hasTranslation: true, videoUrl: 'https://example.com/video.mp4' }
   ];
   private dmRequests: DMRequest[] = [
     { id: 'dm-1', senderId: 'fan-1', senderName: 'SkyFan_99', receiverId: 'user-kael', receiverName: 'Kael', receiverAvatar: 'https://picsum.photos/seed/kael/200', status: 'accepted', createdAt: new Date().toISOString() }

@@ -37,6 +37,7 @@ export interface Community {
   artistIds: string[];
   members?: Member[];
   socialHighlights?: SocialHighlight[];
+  nameColor?: string;
 }
 
 export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media' | 'fanletter';
@@ -70,6 +71,8 @@ export interface LiveStream {
   title: string;
   thumbnailUrl: string;
   isLive: boolean;
+  videoUrl?: string;
+  hasTranslation?: boolean;
 }
 
 export interface DMRequest {

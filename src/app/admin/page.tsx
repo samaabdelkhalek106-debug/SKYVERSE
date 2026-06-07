@@ -12,9 +12,10 @@ import { Community, UserProfile, Member, SocialHighlight } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon, Type } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon, Type, Palette } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 export default function AdminDashboard() {
   const { toast } = useToast();
@@ -26,8 +27,10 @@ export default function AdminDashboard() {
   const [heroSubtext, setHeroSubtext] = useState('');
   
   const [newCommunity, setNewCommunity] = useState<Partial<Community>>({
-    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: []
+    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43'
   });
+
+  const [editingCommunity, setEditingCommunity] = useState<Community | null>(null);
 
   const [memberDraft, setMemberDraft] = useState<Partial<Member>>({ name: '', description: '', imageUrl: '' });
 
@@ -36,6 +39,8 @@ export default function AdminDashboard() {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const memberPhotoRef = useRef<HTMLInputElement>(null);
+  const editLogoInputRef = useRef<HTMLInputElement>(null);
+  const editBannerInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setCommunities(store.getCommunities());
@@ -125,12 +130,21 @@ export default function AdminDashboard() {
       membersInfo: (newCommunity.members || []).map(m => m.name).join(', '),
       artistIds: (newCommunity.members || []).map(m => m.id),
       members: newCommunity.members || [],
-      socialHighlights: newCommunity.socialHighlights || []
+      socialHighlights: newCommunity.socialHighlights || [],
+      nameColor: newCommunity.nameColor || '#092a43'
     };
     store.addCommunity(comm);
     setCommunities([...communities, comm]);
-    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [] });
+    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43' });
     toast({ title: "Community Created", description: `${comm.name} is now live.` });
+  };
+
+  const handleUpdateCommunity = () => {
+    if (!editingCommunity) return;
+    store.updateCommunity(editingCommunity.id, editingCommunity);
+    setCommunities(communities.map(c => c.id === editingCommunity.id ? editingCommunity : c));
+    setEditingCommunity(null);
+    toast({ title: "Community Updated", description: "Changes have been saved." });
   };
 
   const handleDeleteCommunity = (id: string) => {
@@ -139,14 +153,19 @@ export default function AdminDashboard() {
     toast({ title: "Community Deleted" });
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'logo' | 'banner') => {
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'logo' | 'banner', isEditing: boolean = false) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
-        if (type === 'logo') setNewCommunity({ ...newCommunity, logoUrl: result });
-        if (type === 'banner') setNewCommunity({ ...newCommunity, bannerUrl: result });
+        if (isEditing && editingCommunity) {
+          if (type === 'logo') setEditingCommunity({ ...editingCommunity, logoUrl: result });
+          if (type === 'banner') setEditingCommunity({ ...editingCommunity, bannerUrl: result });
+        } else {
+          if (type === 'logo') setNewCommunity({ ...newCommunity, logoUrl: result });
+          if (type === 'banner') setNewCommunity({ ...newCommunity, bannerUrl: result });
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -233,6 +252,12 @@ export default function AdminDashboard() {
                     <Label className="font-bold">Group Name</Label>
                     <Input value={newCommunity.name} onChange={e => setNewCommunity({...newCommunity, name: e.target.value})} placeholder="e.g. SKYLINE" />
                     
+                    <Label className="font-bold flex items-center gap-2"><Palette className="w-4 h-4" /> Name Display Color</Label>
+                    <div className="flex items-center gap-3">
+                      <Input type="color" value={newCommunity.nameColor} onChange={e => setNewCommunity({...newCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
+                      <span className="text-xs font-mono text-muted-foreground">{newCommunity.nameColor}</span>
+                    </div>
+
                     <Label className="font-bold">Community Logo</Label>
                     <div className="flex gap-3">
                       <Button variant="outline" onClick={() => logoInputRef.current?.click()} className="flex-1 rounded-xl">Choose Logo</Button>
@@ -298,10 +323,58 @@ export default function AdminDashboard() {
                   <div className="w-full md:w-48 h-32 md:h-auto"><img src={c.logoUrl} className="w-full h-full object-cover" /></div>
                   <div className="flex-1 p-6 flex items-center justify-between">
                     <div>
-                      <h3 className="text-xl font-bold text-accent">{c.name}</h3>
+                      <h3 className="text-xl font-bold" style={{ color: c.nameColor }}>{c.name}</h3>
                       <p className="text-sm text-muted-foreground">{c.slogan}</p>
                     </div>
                     <div className="flex gap-2">
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" size="icon" className="rounded-full" onClick={() => setEditingCommunity(c)}><Edit className="w-4 h-4" /></Button>
+                        </DialogTrigger>
+                        {editingCommunity && editingCommunity.id === c.id && (
+                          <DialogContent className="max-w-2xl rounded-3xl p-8">
+                            <DialogHeader>
+                              <DialogTitle className="text-2xl font-bold">Edit {editingCommunity.name}</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-6 overflow-y-auto max-h-[70vh] pr-2">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                  <Label>Name</Label>
+                                  <Input value={editingCommunity.name} onChange={e => setEditingCommunity({...editingCommunity, name: e.target.value})} />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label>Display Color</Label>
+                                  <div className="flex items-center gap-2">
+                                    <Input type="color" value={editingCommunity.nameColor} onChange={e => setEditingCommunity({...editingCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
+                                    <span className="text-xs font-mono">{editingCommunity.nameColor}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="space-y-2">
+                                <Label>Slogan</Label>
+                                <Input value={editingCommunity.slogan} onChange={e => setEditingCommunity({...editingCommunity, slogan: e.target.value})} />
+                              </div>
+                              <div className="space-y-2">
+                                <Label>Description</Label>
+                                <Textarea value={editingCommunity.description} onChange={e => setEditingCommunity({...editingCommunity, description: e.target.value})} />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                  <Label>Logo</Label>
+                                  <Button variant="outline" onClick={() => editLogoInputRef.current?.click()} className="w-full">Change Logo</Button>
+                                  <input type="file" ref={editLogoInputRef} onChange={e => handleImageFileChange(e, 'logo', true)} className="hidden" accept="image/*" />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label>Banner</Label>
+                                  <Button variant="outline" onClick={() => editBannerInputRef.current?.click()} className="w-full">Change Banner</Button>
+                                  <input type="file" ref={editBannerInputRef} onChange={e => handleImageFileChange(e, 'banner', true)} className="hidden" accept="image/*" />
+                                </div>
+                              </div>
+                              <Button onClick={handleUpdateCommunity} className="w-full bg-accent text-white rounded-xl h-12">Save Changes</Button>
+                            </div>
+                          </DialogContent>
+                        )}
+                      </Dialog>
                       <Button variant="outline" size="icon" className="rounded-full" onClick={() => handleDeleteCommunity(c.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
                     </div>
                   </div>
