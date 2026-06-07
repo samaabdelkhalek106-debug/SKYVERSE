@@ -42,6 +42,12 @@ If you are accessing this workspace on a phone and only see "Preview" and "Chat"
 2. **Refresh**: The page will reload showing the full desktop interface.
 3. **Landscape Mode**: Rotate your phone to landscape to better navigate the file explorer and terminal.
 
+### 🛠 Troubleshooting Mobile Terminal
+If the terminal is still not visible on mobile:
+- **Icon Search**: Look for the small `>_` symbol in the **extreme bottom-left corner** of the browser window.
+- **Pinch to Zoom**: Sometimes the UI is small; zoom in on the bottom bar to find the "Terminal" tab.
+- **Browser Compatibility**: Ensure you are using the latest version of Chrome or Safari.
+
 ## 📱 Mobile Release (Google Play / App Store)
 
 The project is configured with **Capacitor**. To build for mobile:
