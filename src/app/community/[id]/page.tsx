@@ -7,7 +7,7 @@ import { store } from '@/lib/store';
 import { Community, Post, UserProfile, Member, PostType, LiveStream } from '@/lib/types';
 import PostCard from '@/components/community/PostCard';
 import { Button } from '@/components/ui/button';
-import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette } from 'lucide-react';
+import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette, MousePointer2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -20,6 +20,12 @@ import { cn } from '@/lib/utils';
 import { Tabs as ShadcnTabs, TabsContent as ShadcnTabsContent, TabsList as ShadcnTabsList, TabsTrigger as ShadcnTabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+
+const STICKERS = ['✨', '💖', '🌸', '🧸', '☁️', '🎨', '🌟', '🍀', '🦋', '🎀'];
+const BG_COLORS = [
+  'bg-pink-100', 'bg-blue-100', 'bg-purple-100', 'bg-yellow-100', 'bg-green-100', 
+  'bg-rose-100', 'bg-indigo-100', 'bg-amber-100', 'bg-teal-100', 'bg-slate-100'
+];
 
 export default function CommunityPage() {
   const params = useParams();
@@ -39,6 +45,7 @@ export default function CommunityPage() {
   // Letter/Post Creator State
   const [letterContent, setLetterContent] = useState('');
   const [letterBg, setLetterBg] = useState('bg-pink-100');
+  const [selectedStickers, setSelectedStickers] = useState<string[]>([]);
   const [recipientId, setRecipientId] = useState('');
   const [attachedMedia, setAttachedMedia] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -75,11 +82,19 @@ export default function CommunityPage() {
       likes: 0,
       commentsCount: 0,
       recipientName: type === 'fanletter' ? community?.members?.find(m => m.id === recipientId)?.name : undefined,
-      letterConfig: type === 'fanletter' ? { background: letterBg } : undefined
+      letterConfig: type === 'fanletter' ? { 
+        background: letterBg,
+        stickers: selectedStickers
+      } : undefined
     };
 
     store.addPost(newPost);
     setPosts([newPost, ...posts]);
+    
+    // Reset state
+    setLetterContent('');
+    setAttachedMedia(null);
+    setSelectedStickers([]);
     toast({ title: "Shared!", description: "Your content is live." });
   };
 
@@ -90,6 +105,12 @@ export default function CommunityPage() {
       reader.onloadend = () => setAttachedMedia(reader.result as string);
       reader.readAsDataURL(file);
     }
+  };
+
+  const toggleSticker = (sticker: string) => {
+    setSelectedStickers(prev => 
+      prev.includes(sticker) ? prev.filter(s => s !== sticker) : [...prev, sticker]
+    );
   };
 
   const userIsArtist = currentUser?.role === 'artist';
@@ -303,46 +324,95 @@ export default function CommunityPage() {
         {/* Floating Action Button */}
         <div className="fixed bottom-24 right-6 z-50 flex flex-col gap-4">
           <Dialog open={isLetterOpen} onOpenChange={setIsLetterOpen}>
-            <DialogContent className="max-w-md rounded-3xl p-0 overflow-hidden border-none shadow-2xl">
-              <div className={cn("p-6", letterBg)}>
-                <DialogHeader className="mb-4">
-                  <DialogTitle className="text-xl font-bold text-accent">Create Fan Letter</DialogTitle>
+            <DialogContent className="max-w-md rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
+              <div className={cn("p-8 transition-colors duration-500", letterBg)}>
+                <DialogHeader className="mb-6">
+                  <DialogTitle className="text-2xl font-bold text-accent flex items-center gap-2">
+                    <Sparkles className="w-6 h-6 text-primary" /> Create Fan Letter
+                  </DialogTitle>
                 </DialogHeader>
-                <div className="space-y-4">
-                   <Select onValueChange={setRecipientId} value={recipientId}>
-                      <SelectTrigger className="bg-white/60 backdrop-blur rounded-xl"><SelectValue placeholder="To Which Member?" /></SelectTrigger>
-                      <SelectContent>
-                        {community?.members?.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <div className="bg-white/40 rounded-2xl p-4 min-h-[150px]">
+                
+                <div className="space-y-6">
+                   <div className="space-y-2">
+                     <Label className="font-bold text-accent/70 ml-1">To Which Member?</Label>
+                     <Select onValueChange={setRecipientId} value={recipientId}>
+                        <SelectTrigger className="bg-white/60 backdrop-blur rounded-2xl h-12 border-none shadow-sm"><SelectValue placeholder="Choose a member" /></SelectTrigger>
+                        <SelectContent className="rounded-2xl">
+                          {community?.members?.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                   </div>
+
+                    <div className="bg-white/40 backdrop-blur-md rounded-[2rem] p-6 min-h-[220px] shadow-inner relative overflow-hidden group">
+                       <div className="absolute top-4 right-4 flex gap-2">
+                         {selectedStickers.map((s, i) => (
+                           <span key={i} className="text-2xl animate-bounce" style={{ animationDelay: `${i * 0.2}s` }}>{s}</span>
+                         ))}
+                       </div>
                        <Textarea 
                          value={letterContent}
                          onChange={e => setLetterContent(e.target.value)}
-                         placeholder="Type your message..."
-                         className="bg-transparent border-none focus-visible:ring-0 resize-none h-full"
+                         placeholder="Pour your heart out here..."
+                         className="bg-transparent border-none focus-visible:ring-0 resize-none h-full text-lg font-medium placeholder:text-accent/30"
                        />
                        {attachedMedia && (
-                         <div className="relative w-16 h-16 mt-2 rounded-lg overflow-hidden">
-                           <img src={attachedMedia} className="w-full h-full object-cover" />
-                           <Button size="icon" variant="ghost" className="absolute top-0 right-0 h-6 w-6 bg-black/50" onClick={() => setAttachedMedia(null)}><X className="text-white w-3 h-3" /></Button>
+                         <div className="relative w-24 h-24 mt-4 rounded-2xl overflow-hidden shadow-md ring-4 ring-white/50">
+                           {attachedMedia.startsWith('data:video') ? (
+                             <div className="w-full h-full bg-slate-800 flex items-center justify-center"><Video className="text-white w-8 h-8" /></div>
+                           ) : (
+                             <img src={attachedMedia} className="w-full h-full object-cover" />
+                           )}
+                           <Button size="icon" variant="ghost" className="absolute top-1 right-1 h-6 w-6 bg-black/50 hover:bg-black/70 rounded-full" onClick={() => setAttachedMedia(null)}><X className="text-white w-3 h-3" /></Button>
                          </div>
                        )}
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                       <Button size="sm" variant="ghost" onClick={() => fileInputRef.current?.click()} className="bg-white/20"><ImageIcon className="w-4 h-4 mr-2" /> Add Media</Button>
-                       <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept="image/*,video/*" />
-                       <div className="flex gap-1 overflow-x-auto p-1">
-                          {['bg-pink-100', 'bg-blue-100', 'bg-purple-100', 'bg-yellow-100', 'bg-green-100'].map(bg => (
-                            <div 
-                              key={bg} 
-                              onClick={() => setLetterBg(bg)}
-                              className={cn("w-6 h-6 rounded-full cursor-pointer border-2", bg, letterBg === bg ? 'border-accent' : 'border-transparent')}
-                            />
-                          ))}
-                       </div>
+
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                         <Label className="font-bold text-accent/70 ml-1 flex items-center gap-1.5"><Palette className="w-4 h-4" /> Aesthetic Background</Label>
+                         <div className="flex gap-2 overflow-x-auto p-2 no-scrollbar bg-white/20 rounded-2xl">
+                            {BG_COLORS.map(bg => (
+                              <button 
+                                key={bg} 
+                                onClick={() => setLetterBg(bg)}
+                                className={cn("w-8 h-8 rounded-full shrink-0 border-4 transition-all hover:scale-110", bg, letterBg === bg ? 'border-accent' : 'border-white')}
+                              />
+                            ))}
+                         </div>
+                      </div>
+
+                      <div className="space-y-2">
+                         <Label className="font-bold text-accent/70 ml-1 flex items-center gap-1.5"><Smile className="w-4 h-4" /> Cute Stickers</Label>
+                         <div className="flex gap-3 overflow-x-auto p-2 no-scrollbar bg-white/20 rounded-2xl">
+                            {STICKERS.map(s => (
+                              <button 
+                                key={s} 
+                                onClick={() => toggleSticker(s)}
+                                className={cn("text-2xl hover:scale-125 transition-transform p-1 rounded-xl", selectedStickers.includes(s) ? 'bg-white shadow-sm' : '')}
+                              >
+                                {s}
+                              </button>
+                            ))}
+                         </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                         <Button variant="ghost" onClick={() => fileInputRef.current?.click()} className="flex-1 rounded-2xl h-12 bg-white/30 hover:bg-white/50 border-none">
+                           <ImageIcon className="w-5 h-5 mr-2 text-primary" /> Gallery
+                         </Button>
+                         <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept="image/*,video/*" />
+                         <Button variant="ghost" className="flex-1 rounded-2xl h-12 bg-white/30 hover:bg-white/50 border-none">
+                           <Sparkles className="w-5 h-5 mr-2 text-primary" /> Elements
+                         </Button>
+                      </div>
                     </div>
-                    <Button className="w-full bg-accent text-white h-12 rounded-xl font-bold" onClick={() => { handlePostSubmit('fanletter', letterContent, attachedMedia || undefined); setIsLetterOpen(false); }}>Send Letter</Button>
+
+                    <Button 
+                      className="w-full bg-accent text-white h-14 rounded-3xl font-bold text-lg shadow-xl hover:opacity-90 transition-all active:scale-95" 
+                      onClick={() => { handlePostSubmit('fanletter', letterContent, attachedMedia || undefined); setIsLetterOpen(false); }}
+                    >
+                      <Send className="w-5 h-5 mr-2" /> Send Letter
+                    </Button>
                 </div>
               </div>
             </DialogContent>

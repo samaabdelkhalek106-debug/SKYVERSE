@@ -59,7 +59,7 @@ export interface Post {
   recipientName?: string;
   letterConfig?: {
     background: string;
-    stickerUrls?: string[];
+    stickers?: string[];
   };
 }
 
