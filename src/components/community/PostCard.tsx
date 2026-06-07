@@ -2,7 +2,7 @@ import { Post } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User, Play, Sparkles, Trash2 } from 'lucide-react';
+import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User, Play, Sparkles, Trash2, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
@@ -16,9 +16,10 @@ interface PostCardProps {
   onComment?: (id: string) => void;
   onDelete?: (id: string) => void;
   isAdmin?: boolean;
+  isMember?: boolean;
 }
 
-export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }: PostCardProps) {
+export default function PostCard({ post, onLike, onComment, onDelete, isAdmin, isMember = true }: PostCardProps) {
   const { toast } = useToast();
   const isArtist = post.authorRole === 'artist';
   const isFanLetter = post.type === 'fanletter';
@@ -28,6 +29,30 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
       title: "Content Downloaded",
       description: "Media content saved to your device gallery."
     });
+  };
+
+  const handleLikeClick = () => {
+    if (!isMember) {
+      toast({
+        title: "Join to support!",
+        description: "Only members can like posts. Join this community to interact.",
+        variant: "destructive"
+      });
+      return;
+    }
+    onLike?.(post.id);
+  };
+
+  const handleCommentClick = () => {
+    if (!isMember) {
+      toast({
+        title: "Join to chat!",
+        description: "Only members can comment. Join this community to join the conversation.",
+        variant: "destructive"
+      });
+      return;
+    }
+    onComment?.(post.id);
   };
 
   return (
@@ -139,18 +164,18 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
           variant="ghost" 
           size="sm" 
           className="flex items-center gap-1.5 p-0 h-9 text-muted-foreground hover:text-red-500 hover:bg-transparent"
-          onClick={() => onLike?.(post.id)}
+          onClick={handleLikeClick}
         >
-          <Heart className="w-4 h-4" />
+          {isMember ? <Heart className="w-4 h-4" /> : <Lock className="w-3.5 h-3.5 opacity-50" />}
           <span className="text-xs font-bold">{post.likes}</span>
         </Button>
         <Button 
           variant="ghost" 
           size="sm" 
           className="flex items-center gap-1.5 p-0 h-9 text-muted-foreground hover:text-accent dark:hover:text-primary hover:bg-transparent"
-          onClick={() => onComment?.(post.id)}
+          onClick={handleCommentClick}
         >
-          <MessageCircle className="w-4 h-4" />
+          {isMember ? <MessageCircle className="w-4 h-4" /> : <Lock className="w-3.5 h-3.5 opacity-50" />}
           <span className="text-xs font-bold">{post.commentsCount}</span>
         </Button>
         {isFanLetter && (

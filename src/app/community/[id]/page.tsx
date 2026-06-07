@@ -7,7 +7,7 @@ import { store } from '@/lib/store';
 import { Community, Post, UserProfile, Member, PostType, LiveStream } from '@/lib/types';
 import PostCard from '@/components/community/PostCard';
 import { Button } from '@/components/ui/button';
-import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette, MousePointer2 } from 'lucide-react';
+import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette, MousePointer2, UserCheck } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -41,6 +41,8 @@ export default function CommunityPage() {
   const [isActionOpen, setIsActionOpen] = useState(false);
   const [isLetterOpen, setIsLetterOpen] = useState(false);
   const [isTranslationEnabled, setIsTranslationEnabled] = useState(false);
+  const [isJoined, setIsJoined] = useState(false);
+  const [fanCount, setFanCount] = useState(12450);
   
   // Letter/Post Creator State
   const [letterContent, setLetterContent] = useState('');
@@ -64,6 +66,10 @@ export default function CommunityPage() {
   const handlePostSubmit = (type: PostType = 'fan', content: string = '', mediaUrl?: string) => {
     if (!content.trim() && !mediaUrl) return;
     if (!currentUser) return;
+    if (!isJoined && currentUser.role !== 'admin' && currentUser.role !== 'artist') {
+      toast({ title: "Join First", description: "You must join the community to post.", variant: "destructive" });
+      return;
+    }
 
     const isVideo = mediaUrl?.startsWith('data:video');
 
@@ -119,8 +125,19 @@ export default function CommunityPage() {
     );
   };
 
+  const handleJoinToggle = () => {
+    const newState = !isJoined;
+    setIsJoined(newState);
+    setFanCount(prev => newState ? prev + 1 : prev - 1);
+    toast({
+      title: newState ? "Welcome to the family!" : "Left Community",
+      description: newState ? `You are now a member of ${community?.name}.` : `You are no longer a member of ${community?.name}.`,
+    });
+  };
+
   const userIsArtist = currentUser?.role === 'artist';
   const userIsAdmin = currentUser?.role === 'admin';
+  const canInteract = isJoined || userIsAdmin || userIsArtist;
 
   return (
     <AppShell userRole={currentUser?.role}>
@@ -141,9 +158,26 @@ export default function CommunityPage() {
             {community?.name}
           </h1>
           <p className="text-sm text-muted-foreground font-medium italic mb-2">{community?.slogan}</p>
+          
+          <div className="flex items-center gap-6 mt-4">
+            <div className="flex flex-col items-center">
+              <span className="text-xl font-bold text-accent dark:text-foreground">{fanCount.toLocaleString()}</span>
+              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Fans</span>
+            </div>
+            <Button 
+              onClick={handleJoinToggle}
+              variant={isJoined ? "outline" : "default"}
+              className={cn(
+                "rounded-full px-10 h-11 font-bold shadow-lg transition-all active:scale-95",
+                isJoined ? "border-primary text-primary hover:bg-primary/10" : "bg-accent text-white dark:bg-primary dark:text-accent hover:opacity-90"
+              )}
+            >
+              {isJoined ? <span className="flex items-center gap-2"><UserCheck className="w-4 h-4" /> Joined</span> : "Join Community"}
+            </Button>
+          </div>
         </div>
 
-        <div className="sticky top-16 z-40 bg-background/95 backdrop-blur">
+        <div className="sticky top-16 z-40 bg-background/95 backdrop-blur mt-8">
           <ShadcnTabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="overflow-x-auto no-scrollbar border-b">
               <ShadcnTabsList className="bg-transparent h-auto p-0 flex justify-start space-x-6 px-4">
@@ -151,7 +185,7 @@ export default function CommunityPage() {
                   <ShadcnTabsTrigger 
                     key={tab} 
                     value={tab.toLowerCase()}
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-accent data-[state=active]:text-accent rounded-none h-12 px-1 text-muted-foreground font-semibold whitespace-nowrap"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-accent dark:data-[state=active]:border-primary data-[state=active]:text-accent dark:data-[state=active]:text-primary rounded-none h-12 px-1 text-muted-foreground font-semibold whitespace-nowrap"
                   >
                     {tab}
                   </ShadcnTabsTrigger>
@@ -163,12 +197,12 @@ export default function CommunityPage() {
               <ShadcnTabsContent value="highlight" className="mt-0 space-y-8">
                 {community?.socialHighlights && (
                   <div className="space-y-4">
-                    <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent">
+                    <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent dark:text-foreground">
                       <Globe className="w-6 h-6 text-primary" /> Social Highlights
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {community.socialHighlights.map((sh) => (
-                        <Card key={sh.id} className="overflow-hidden rounded-2xl border-none shadow-md group cursor-pointer bg-white">
+                        <Card key={sh.id} className="overflow-hidden rounded-2xl border-none shadow-md group cursor-pointer bg-white dark:bg-card">
                           <div className="relative aspect-video">
                             <img src={sh.previewUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                             <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -177,7 +211,7 @@ export default function CommunityPage() {
                             <Badge className="absolute top-2 left-2 bg-black/60 text-[10px] border-none">{sh.platform}</Badge>
                           </div>
                           <div className="p-3">
-                            <h4 className="text-xs font-bold text-accent truncate">{sh.title}</h4>
+                            <h4 className="text-xs font-bold text-accent dark:text-foreground truncate">{sh.title}</h4>
                             <p className="text-[10px] text-muted-foreground truncate">{sh.url}</p>
                           </div>
                         </Card>
@@ -187,21 +221,21 @@ export default function CommunityPage() {
                 )}
 
                 <div className="space-y-6">
-                  <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent">
+                  <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent dark:text-foreground">
                     <Users className="w-6 h-6" /> Meet the Members
                   </h3>
                   <div className="grid gap-6">
                     {community?.members?.map((member) => (
-                      <Card key={member.id} className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
+                      <Card key={member.id} className="border-none shadow-sm rounded-3xl overflow-hidden bg-white dark:bg-card">
                         <div className="flex flex-col md:flex-row p-6 gap-6">
                           <Avatar className="w-24 h-24 md:w-32 md:h-32 rounded-[2rem] shrink-0 border-4 border-primary/20">
                             <AvatarImage src={member.imageUrl} className="object-cover" />
                             <AvatarFallback>{member.name[0]}</AvatarFallback>
                           </Avatar>
                           <div className="flex-1">
-                            <h4 className="font-bold text-2xl text-accent">{member.name}</h4>
-                            <p className="text-sm text-slate-600 mt-2 line-clamp-3 leading-relaxed">{member.description}</p>
-                            <Button size="sm" variant="outline" className="mt-4 rounded-full border-primary text-primary">
+                            <h4 className="font-bold text-2xl text-accent dark:text-foreground">{member.name}</h4>
+                            <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 line-clamp-3 leading-relaxed">{member.description}</p>
+                            <Button size="sm" variant="outline" className="mt-4 rounded-full border-primary text-primary hover:bg-primary/10">
                               <MessageCircle className="w-4 h-4 mr-2" /> Message {member.name}
                             </Button>
                           </div>
@@ -213,21 +247,21 @@ export default function CommunityPage() {
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="fan" className="space-y-4">
-                {posts.filter(p => p.type === 'fan').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
+                {posts.filter(p => p.type === 'fan').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
                 {posts.filter(p => p.type === 'fan').length === 0 && (
                   <div className="text-center py-12 text-muted-foreground">No fan posts yet. Be the first!</div>
                 )}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="fan letter" className="space-y-4">
-                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
+                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
                  {posts.filter(p => p.type === 'fanletter').length === 0 && (
                   <div className="text-center py-12 text-muted-foreground">No fan letters yet. Send one to your idol!</div>
                 )}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="artist" className="space-y-4">
-                {posts.filter(p => p.type === 'artist').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
+                {posts.filter(p => p.type === 'artist').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="media" className="space-y-4">
@@ -247,12 +281,12 @@ export default function CommunityPage() {
                     </div>
                   </Card>
                 )}
-                {posts.filter(p => p.type === 'media').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
+                {posts.filter(p => p.type === 'media').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="live" className="space-y-8">
                 <div className="space-y-4">
-                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent">
+                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent dark:text-foreground">
                      <Radio className="w-5 h-5 text-red-500 animate-pulse" /> Live Now
                    </h3>
                    {lives.filter(l => l.isLive).map(live => (
@@ -272,17 +306,17 @@ export default function CommunityPage() {
                      </Card>
                    ))}
                    {lives.filter(l => l.isLive).length === 0 && (
-                     <p className="text-center text-muted-foreground py-8 bg-slate-50 rounded-3xl">No one is live right now. Stay tuned!</p>
+                     <p className="text-center text-muted-foreground py-8 bg-slate-50 dark:bg-card rounded-3xl">No one is live right now. Stay tuned!</p>
                    )}
                 </div>
 
                 <div className="space-y-4">
-                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent">
+                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent dark:text-foreground">
                      <Video className="w-5 h-5" /> Past Streams Archive
                    </h3>
                    <div className="grid gap-6">
                      {lives.filter(l => !l.isLive).map(past => (
-                       <Card key={past.id} className="bg-white rounded-3xl overflow-hidden border-none shadow-sm flex flex-col">
+                       <Card key={past.id} className="bg-white dark:bg-card rounded-3xl overflow-hidden border-none shadow-sm flex flex-col">
                          <div className="relative aspect-video">
                            <img src={past.thumbnailUrl} className="w-full h-full object-cover" />
                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
@@ -296,10 +330,10 @@ export default function CommunityPage() {
                          </div>
                          <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                            <div>
-                             <h4 className="font-bold text-accent">{past.title}</h4>
+                             <h4 className="font-bold text-accent dark:text-foreground">{past.title}</h4>
                              <p className="text-xs text-muted-foreground">{past.artistName} • Recorded Session</p>
                            </div>
-                           <div className="flex items-center gap-3 bg-slate-50 p-2 rounded-2xl">
+                           <div className="flex items-center gap-3 bg-slate-50 dark:bg-accent/10 p-2 rounded-2xl">
                              <Label htmlFor={`translation-${past.id}`} className="text-xs font-bold cursor-pointer">Translation</Label>
                              <Switch 
                                id={`translation-${past.id}`} 
@@ -310,7 +344,7 @@ export default function CommunityPage() {
                          </div>
                          {isTranslationEnabled && past.hasTranslation && (
                            <div className="px-5 pb-5 pt-0">
-                             <div className="bg-primary/10 border border-primary/20 p-4 rounded-2xl text-xs leading-relaxed italic text-accent">
+                             <div className="bg-primary/10 border border-primary/20 p-4 rounded-2xl text-xs leading-relaxed italic text-accent dark:text-foreground">
                                <p className="font-bold mb-1 flex items-center gap-1"><Languages className="w-3 h-3" /> Real-time Subtitles:</p>
                                "I'm so glad everyone could join today! This concert meant the world to us and we can't wait to see you again soon..."
                              </div>
@@ -424,7 +458,7 @@ export default function CommunityPage() {
 
           <Dialog open={isActionOpen} onOpenChange={setIsActionOpen}>
             <DialogTrigger asChild>
-              <Button size="icon" className="w-16 h-16 rounded-full shadow-2xl bg-accent text-white border-4 border-white transition-transform hover:scale-110">
+              <Button size="icon" className="w-16 h-16 rounded-full shadow-2xl bg-accent text-white border-4 border-white dark:border-background transition-transform hover:scale-110">
                 <Plus className="w-8 h-8" />
               </Button>
             </DialogTrigger>
@@ -433,7 +467,7 @@ export default function CommunityPage() {
                 {userIsAdmin ? (
                   <>
                     <Button className="h-16 rounded-2xl bg-accent text-white font-bold" onClick={() => { setActiveTab('media'); setIsActionOpen(false); }}>Post Media</Button>
-                    <Button variant="outline" className="h-16 rounded-2xl border-primary text-accent font-bold" onClick={() => { setActiveTab('highlight'); setIsActionOpen(false); }}>Update Highlights</Button>
+                    <Button variant="outline" className="h-16 rounded-2xl border-primary text-accent dark:text-foreground font-bold" onClick={() => { setActiveTab('highlight'); setIsActionOpen(false); }}>Update Highlights</Button>
                   </>
                 ) : userIsArtist ? (
                   <>
