@@ -34,6 +34,14 @@ If you want to download individual files to your local machine:
 2. Select **Download** (if available in your browser) or copy the content into a local file.
 3. For the entire project, the GitHub method above is the fastest way to "download" everything at once.
 
+## 📱 Mobile Device Access (Phone/Tablet)
+
+If you are accessing this workspace on a phone and only see "Preview" and "Chat", follow these steps to see the full IDE (File Explorer/Terminal):
+
+1. **Request Desktop Site**: In your mobile browser (Chrome or Safari), open the menu and select **"Request Desktop Site"**.
+2. **Refresh**: The page will reload showing the full desktop interface.
+3. **Landscape Mode**: Rotate your phone to landscape to better navigate the file explorer and terminal.
+
 ## 📱 Mobile Release (Google Play / App Store)
 
 The project is configured with **Capacitor**. To build for mobile:
