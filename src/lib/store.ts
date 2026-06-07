@@ -92,6 +92,7 @@ export class SkyverseStore {
   deleteCommunity(id: string) { this.communities = this.communities.filter(c => c.id !== id); }
 
   addPost(p: Post) { this.posts.unshift(p); }
+  deletePost(id: string) { this.posts = this.posts.filter(p => p.id !== id); }
   getPosts(communityId: string) { return this.posts.filter(p => p.communityId === communityId); }
   getAllPosts() { return [...this.posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); }
 

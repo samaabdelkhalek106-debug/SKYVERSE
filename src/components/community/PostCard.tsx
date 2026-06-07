@@ -2,20 +2,23 @@ import { Post } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User, Play, Sparkles } from 'lucide-react';
+import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User, Play, Sparkles, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface PostCardProps {
   post: Post;
   onLike?: (id: string) => void;
   onComment?: (id: string) => void;
+  onDelete?: (id: string) => void;
+  isAdmin?: boolean;
 }
 
-export default function PostCard({ post, onLike, onComment }: PostCardProps) {
+export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }: PostCardProps) {
   const { toast } = useToast();
   const isArtist = post.authorRole === 'artist';
   const isFanLetter = post.type === 'fanletter';
@@ -63,9 +66,27 @@ export default function PostCard({ post, onLike, onComment }: PostCardProps) {
               <Download className="w-4 h-4" />
             </Button>
           )}
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-black/5">
-            <MoreHorizontal className="w-4 h-4" />
-          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-black/5">
+                <MoreHorizontal className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-xl">
+              <DropdownMenuItem className="text-xs font-bold gap-2">
+                <Share2 className="w-3 h-3" /> Share Post
+              </DropdownMenuItem>
+              {isAdmin && onDelete && (
+                <DropdownMenuItem 
+                  className="text-xs font-bold gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
+                  onClick={() => onDelete(post.id)}
+                >
+                  <Trash2 className="w-3 h-3" /> Delete Post
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </CardHeader>
       

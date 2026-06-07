@@ -98,6 +98,12 @@ export default function CommunityPage() {
     toast({ title: "Shared!", description: "Your content is live." });
   };
 
+  const handleDeletePost = (postId: string) => {
+    store.deletePost(postId);
+    setPosts(posts.filter(p => p.id !== postId));
+    toast({ title: "Post Deleted", description: "The content has been removed by admin." });
+  };
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -141,7 +147,7 @@ export default function CommunityPage() {
           <ShadcnTabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="overflow-x-auto no-scrollbar border-b">
               <ShadcnTabsList className="bg-transparent h-auto p-0 flex justify-start space-x-6 px-4">
-                {['Highlight', 'Fan', 'Fan Letter', 'Artist', 'Media', 'LIVE'].map((tab) => (
+                {['Highlight', 'Fan', 'Artist', 'Fan Letter', 'LIVE', 'Media'].map((tab) => (
                   <ShadcnTabsTrigger 
                     key={tab} 
                     value={tab.toLowerCase()}
@@ -207,21 +213,21 @@ export default function CommunityPage() {
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="fan" className="space-y-4">
-                {posts.filter(p => p.type === 'fan').map(post => <PostCard key={post.id} post={post} />)}
+                {posts.filter(p => p.type === 'fan').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
                 {posts.filter(p => p.type === 'fan').length === 0 && (
                   <div className="text-center py-12 text-muted-foreground">No fan posts yet. Be the first!</div>
                 )}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="fan letter" className="space-y-4">
-                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} />)}
+                 {posts.filter(p => p.type === 'fanletter').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
                  {posts.filter(p => p.type === 'fanletter').length === 0 && (
                   <div className="text-center py-12 text-muted-foreground">No fan letters yet. Send one to your idol!</div>
                 )}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="artist" className="space-y-4">
-                {posts.filter(p => p.type === 'artist').map(post => <PostCard key={post.id} post={post} />)}
+                {posts.filter(p => p.type === 'artist').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="media" className="space-y-4">
@@ -241,11 +247,10 @@ export default function CommunityPage() {
                     </div>
                   </Card>
                 )}
-                {posts.filter(p => p.type === 'media').map(post => <PostCard key={post.id} post={post} />)}
+                {posts.filter(p => p.type === 'media').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} />)}
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="live" className="space-y-8">
-                {/* Active Lives */}
                 <div className="space-y-4">
                    <h3 className="font-bold text-lg flex items-center gap-2 text-accent">
                      <Radio className="w-5 h-5 text-red-500 animate-pulse" /> Live Now
@@ -271,7 +276,6 @@ export default function CommunityPage() {
                    )}
                 </div>
 
-                {/* Past Streams */}
                 <div className="space-y-4">
                    <h3 className="font-bold text-lg flex items-center gap-2 text-accent">
                      <Video className="w-5 h-5" /> Past Streams Archive
