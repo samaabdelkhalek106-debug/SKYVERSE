@@ -65,9 +65,13 @@ export class SkyverseStore {
     { id: 'dm-1', senderId: 'fan-1', senderName: 'SkyFan_99', receiverId: 'user-kael', receiverName: 'Kael', receiverAvatar: 'https://picsum.photos/seed/kael/200', status: 'accepted', createdAt: new Date().toISOString() }
   ];
   private appLogo: string = PlaceHolderImages.find(img => img.id === 'app-logo-main')?.imageUrl || '';
+  private heroImageUrl: string = 'https://picsum.photos/seed/skyverse/1200/600';
 
   getAppLogo() { return this.appLogo; }
   setAppLogo(logo: string) { this.appLogo = logo; }
+
+  getHeroImageUrl() { return this.heroImageUrl; }
+  setHeroImageUrl(url: string) { this.heroImageUrl = url; }
 
   getCommunities() { return this.communities; }
   getCommunity(id: string) { return this.communities.find(c => c.id === id); }

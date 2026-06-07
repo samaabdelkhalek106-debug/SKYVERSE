@@ -8,7 +8,8 @@ import { store } from '@/lib/store';
 import { Community, Post, LiveStream } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Radio, Star, Image as ImageIcon, MessageSquare, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Radio, Star, Image as ImageIcon, MessageSquare, ChevronRight, Play } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -17,6 +18,7 @@ export default function Home() {
   const [announcements, setAnnouncements] = useState<Post[]>([]);
   const [mediaPosts, setMediaPosts] = useState<Post[]>([]);
   const [liveStreams, setLiveStreams] = useState<LiveStream[]>([]);
+  const [heroImageUrl, setHeroImageUrl] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -25,8 +27,10 @@ export default function Home() {
       setCommunities(store.getCommunities());
       const allPosts = store.getAllPosts();
       setAnnouncements(allPosts.filter(p => p.type === 'announcement' || p.type === 'artist').slice(0, 3));
-      setMediaPosts(allPosts.filter(p => p.imageUrl).slice(0, 6));
+      // Media includes images OR videos
+      setMediaPosts(allPosts.filter(p => p.imageUrl || p.videoUrl).slice(0, 6));
       setLiveStreams(store.getLives().filter(l => l.isLive));
+      setHeroImageUrl(store.getHeroImageUrl());
       setIsLoading(false);
     }, 800);
     return () => clearTimeout(timer);
@@ -37,12 +41,16 @@ export default function Home() {
       <div className="px-4 py-8 space-y-12">
         {/* Hero Section */}
         <section className="relative h-[300px] md:h-[400px] rounded-[3rem] overflow-hidden bg-accent shadow-2xl">
-          <Image 
-            src="https://picsum.photos/seed/skyverse/1200/600" 
-            alt="Skyverse Hero" 
-            fill 
-            className="object-cover opacity-60"
-          />
+          {heroImageUrl ? (
+            <Image 
+              src={heroImageUrl} 
+              alt="Skyverse Hero" 
+              fill 
+              className="object-cover opacity-60"
+            />
+          ) : (
+            <div className="w-full h-full bg-slate-800" />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-accent via-accent/40 to-transparent" />
           <div className="absolute bottom-10 left-10 right-10">
             <h1 className="text-4xl md:text-6xl font-bold font-headline text-white mb-4 drop-shadow-lg">
@@ -133,7 +141,7 @@ export default function Home() {
           <div className="flex items-center justify-between mb-8 px-2">
             <h2 className="text-2xl font-bold font-headline text-accent flex items-center gap-2">
               <ImageIcon className="w-6 h-6 text-primary" />
-              Global Media Feed
+              Global Media Discovery
             </h2>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -142,20 +150,29 @@ export default function Home() {
                 <Skeleton key={i} className="aspect-square rounded-2xl" />
               ))
             ) : (
-              mediaPosts.map(post => (
-                <Link key={post.id} href={`/community/${post.communityId}`} className="relative aspect-square rounded-2xl overflow-hidden group shadow-md">
-                  <Image 
-                    src={post.imageUrl!} 
-                    alt="Discovery media" 
-                    fill 
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-                  <div className="absolute bottom-2 left-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <p className="text-white text-[10px] font-bold truncate">{post.authorName}</p>
-                  </div>
-                </Link>
-              ))
+              mediaPosts.map(post => {
+                const isVideo = !!post.videoUrl;
+                return (
+                  <Link key={post.id} href={`/community/${post.communityId}`} className="relative aspect-square rounded-2xl overflow-hidden group shadow-md bg-slate-100">
+                    <Image 
+                      src={post.imageUrl || post.videoUrl || ''} 
+                      alt="Discovery media" 
+                      fill 
+                      className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                    {isVideo && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+                        <Play className="w-8 h-8 text-white fill-white opacity-80" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                    <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <p className="text-white text-[10px] font-bold truncate">{post.authorName}</p>
+                      {isVideo && <Badge variant="secondary" className="text-[8px] h-4 px-1 bg-white/20 border-none text-white">VIDEO</Badge>}
+                    </div>
+                  </Link>
+                );
+              })
             )}
           </div>
         </section>
@@ -175,5 +192,3 @@ export default function Home() {
     </AppShell>
   );
 }
-
-import { Button } from '@/components/ui/button';

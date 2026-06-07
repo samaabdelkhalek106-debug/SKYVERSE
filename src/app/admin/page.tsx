@@ -12,7 +12,7 @@ import { Community, UserProfile, Member, SocialHighlight } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
@@ -21,6 +21,7 @@ export default function AdminDashboard() {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [appLogo, setAppLogo] = useState('');
+  const [heroImage, setHeroImage] = useState('');
   
   const [newCommunity, setNewCommunity] = useState<Partial<Community>>({
     name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: []
@@ -29,6 +30,7 @@ export default function AdminDashboard() {
   const [memberDraft, setMemberDraft] = useState<Partial<Member>>({ name: '', description: '', imageUrl: '' });
 
   const appLogoInputRef = useRef<HTMLInputElement>(null);
+  const heroImageInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const memberPhotoRef = useRef<HTMLInputElement>(null);
@@ -37,6 +39,7 @@ export default function AdminDashboard() {
     setCommunities(store.getCommunities());
     setUsers(store.getUsers());
     setAppLogo(store.getAppLogo());
+    setHeroImage(store.getHeroImageUrl());
   }, []);
 
   const handleAppLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -47,8 +50,21 @@ export default function AdminDashboard() {
         const result = reader.result as string;
         store.setAppLogo(result);
         setAppLogo(result);
-        // Force a UI refresh if necessary, though state here handles it
         toast({ title: "App Logo Updated", description: "Your custom brand logo is now live." });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleHeroImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        store.setHeroImageUrl(result);
+        setHeroImage(result);
+        toast({ title: "Home Hero Updated", description: "The home page banner has been updated." });
       };
       reader.readAsDataURL(file);
     }
@@ -138,30 +154,48 @@ export default function AdminDashboard() {
         </div>
 
         {/* Global Branding Card */}
-        <Card className="rounded-[2rem] border-none shadow-xl overflow-hidden bg-white">
-          <CardHeader className="bg-primary/10">
-            <CardTitle className="flex items-center gap-2 text-accent"><Sparkles className="w-5 h-5" /> Global App Branding</CardTitle>
-            <CardDescription>Upload your own app logo from your gallery.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-8">
-            <div className="flex items-center gap-6">
-              <Avatar className="w-24 h-24 rounded-2xl shadow-lg ring-4 ring-primary/20 ring-offset-4">
-                <AvatarImage src={appLogo} className="object-cover" />
-                <AvatarFallback>SKY</AvatarFallback>
-              </Avatar>
-              <div className="space-y-4">
-                <Label className="text-lg font-bold">App Logo</Label>
-                <div className="flex gap-4">
+        <div className="grid md:grid-cols-2 gap-6">
+          <Card className="rounded-[2rem] border-none shadow-xl overflow-hidden bg-white">
+            <CardHeader className="bg-primary/10">
+              <CardTitle className="flex items-center gap-2 text-accent"><Sparkles className="w-5 h-5" /> Global App Branding</CardTitle>
+              <CardDescription>Upload your own app logo from your gallery.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-8">
+              <div className="flex items-center gap-6">
+                <Avatar className="w-20 h-20 rounded-2xl shadow-lg ring-4 ring-primary/20">
+                  <AvatarImage src={appLogo} className="object-cover" />
+                  <AvatarFallback>SKY</AvatarFallback>
+                </Avatar>
+                <div className="space-y-4">
                   <Button onClick={() => appLogoInputRef.current?.click()} className="bg-accent text-white rounded-full">
-                    <ImageIcon className="w-4 h-4 mr-2" /> Choose from Gallery
+                    <ImageIcon className="w-4 h-4 mr-2" /> Change App Logo
                   </Button>
                   <input type="file" ref={appLogoInputRef} onChange={handleAppLogoChange} className="hidden" accept="image/*" />
                 </div>
-                <p className="text-xs text-muted-foreground italic">Your custom logo will appear in the header for all users.</p>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[2rem] border-none shadow-xl overflow-hidden bg-white">
+            <CardHeader className="bg-primary/10">
+              <CardTitle className="flex items-center gap-2 text-accent"><HomeIcon className="w-5 h-5" /> Home Page Hero</CardTitle>
+              <CardDescription>Change the large banner on the landing page.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-8">
+              <div className="flex items-center gap-6">
+                <div className="w-20 h-20 rounded-2xl shadow-lg ring-4 ring-primary/20 overflow-hidden bg-slate-100">
+                  <img src={heroImage} className="w-full h-full object-cover" />
+                </div>
+                <div className="space-y-4">
+                  <Button onClick={() => heroImageInputRef.current?.click()} className="bg-accent text-white rounded-full">
+                    <ImageIcon className="w-4 h-4 mr-2" /> Change Hero Image
+                  </Button>
+                  <input type="file" ref={heroImageInputRef} onChange={handleHeroImageChange} className="hidden" accept="image/*" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <Tabs defaultValue="communities" className="space-y-6">
           <TabsList className="bg-white rounded-2xl p-1 shadow-sm">
@@ -211,7 +245,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="space-y-2">
                       <Label>Detailed Bio / Description</Label>
-                      <Textarea value={memberDraft.description} onChange={e => setMemberDraft({...memberDraft, description: e.target.value})} placeholder="Write a charming introduction for the fans..." className="min-h-[100px]" />
+                      <Textarea value={memberDraft.description} onChange={e => setMemberDraft({...memberDraft, description: e.target.value})} placeholder="Write a charming introduction..." className="min-h-[100px]" />
                     </div>
                     <Button onClick={handleAddMemberToDraft} className="w-full bg-primary text-accent hover:opacity-90">Confirm & Add Member</Button>
                   </div>
@@ -222,9 +256,8 @@ export default function AdminDashboard() {
                         <div key={i} className="flex items-center justify-between p-4 bg-white border border-primary/20 rounded-2xl">
                           <div className="flex items-center gap-3">
                             <Avatar><AvatarImage src={m.imageUrl} /></Avatar>
-                            <div>
-                              <p className="font-bold text-sm">{m.name}</p>
-                              <p className="text-[10px] text-muted-foreground truncate max-w-[150px]">{m.description}</p>
+                            <div className="min-w-0">
+                              <p className="font-bold text-sm truncate">{m.name}</p>
                             </div>
                           </div>
                           <Button variant="ghost" size="icon" onClick={() => removeMemberFromDraft(m.id)}><X className="w-4 h-4 text-red-500" /></Button>
@@ -247,11 +280,9 @@ export default function AdminDashboard() {
                     <div>
                       <h3 className="text-xl font-bold text-accent">{c.name}</h3>
                       <p className="text-sm text-muted-foreground">{c.slogan}</p>
-                      <p className="text-[10px] text-primary font-bold mt-1">{c.members?.length || 0} Members added</p>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="icon" className="rounded-full"><Edit className="w-4 h-4" /></Button>
-                      <Button variant="destructive" size="icon" className="rounded-full" onClick={() => handleDeleteCommunity(c.id)}><Trash2 className="w-4 h-4" /></Button>
+                      <Button variant="outline" size="icon" className="rounded-full" onClick={() => handleDeleteCommunity(c.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
                     </div>
                   </div>
                 </Card>
