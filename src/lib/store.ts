@@ -69,7 +69,9 @@ export class SkyverseStore {
       artistAvatar: 'https://picsum.photos/seed/kael/200',
       mediaUrl: 'https://picsum.photos/seed/moment1/1080/1920',
       type: 'image',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      likes: 850,
+      commentsCount: 120
     }
   ];
   private users: UserProfile[] = [...INITIAL_USERS];
@@ -114,7 +116,13 @@ export class SkyverseStore {
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     return this.moments.filter(m => m.communityId === communityId && new Date(m.createdAt) > twentyFourHoursAgo);
   }
-  addMoment(m: Moment) { this.moments.unshift(m); }
+  addMoment(m: Moment) { 
+    this.moments.unshift({
+      ...m,
+      likes: 0,
+      commentsCount: 0
+    }); 
+  }
 
   getUsers() { return this.users; }
   getUser(id: string) { return this.users.find(u => u.id === id); }

@@ -75,6 +75,8 @@ export interface Moment {
   mediaUrl: string;
   type: 'image' | 'video';
   createdAt: string;
+  likes: number;
+  commentsCount: number;
 }
 
 export interface LiveStream {

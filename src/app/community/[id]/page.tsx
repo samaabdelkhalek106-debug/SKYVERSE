@@ -7,7 +7,7 @@ import { store } from '@/lib/store';
 import { Community, Post, UserProfile, Member, PostType, LiveStream, Moment } from '@/lib/types';
 import PostCard from '@/components/community/PostCard';
 import { Button } from '@/components/ui/button';
-import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette, MousePointer2, UserCheck, Camera, History } from 'lucide-react';
+import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette, MousePointer2, UserCheck, Camera, History, Share2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -126,7 +126,9 @@ export default function CommunityPage() {
         artistAvatar: currentUser.avatarUrl,
         mediaUrl,
         type: isVideo ? 'video' : 'image',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        likes: 0,
+        commentsCount: 0
       };
 
       store.addMoment(newMoment);
@@ -449,12 +451,55 @@ export default function CommunityPage() {
                     <X className="w-6 h-6" />
                   </Button>
                 </div>
+                
                 <div className="flex-1 relative">
                   {selectedMoment.type === 'image' ? (
                     <Image src={selectedMoment.mediaUrl} alt="Moment" fill className="object-contain" />
                   ) : (
                     <video src={selectedMoment.mediaUrl} controls autoPlay className="w-full h-full object-contain" />
                   )}
+                </div>
+
+                <div className="absolute bottom-10 right-4 z-50 flex flex-col gap-6 items-center">
+                  <div className="flex flex-col items-center gap-1">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20"
+                      onClick={() => {
+                        if (!canInteract) {
+                          toast({ title: "Join First", description: "Join to like moments!", variant: "destructive" });
+                          return;
+                        }
+                        toast({ title: "Moment Liked!", description: `Support sent to ${selectedMoment.artistName}` });
+                      }}
+                    >
+                      <Heart className={cn("w-6 h-6", isJoined ? "fill-red-500 text-red-500" : "")} />
+                    </Button>
+                    <span className="text-white text-[10px] font-bold">{selectedMoment.likes}</span>
+                  </div>
+                  
+                  <div className="flex flex-col items-center gap-1">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20"
+                      onClick={() => {
+                        if (!canInteract) {
+                          toast({ title: "Join First", description: "Join to comment on moments!", variant: "destructive" });
+                          return;
+                        }
+                        toast({ title: "Comments", description: "Opening moment comment section..." });
+                      }}
+                    >
+                      <MessageCircle className="w-6 h-6" />
+                    </Button>
+                    <span className="text-white text-[10px] font-bold">{selectedMoment.commentsCount}</span>
+                  </div>
+                  
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20">
+                    <Share2 className="w-6 h-6" />
+                  </Button>
                 </div>
               </>
             )}
