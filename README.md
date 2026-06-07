@@ -8,12 +8,13 @@ This is a premium fan-engagement platform built with Next.js, Tailwind CSS, and 
 Since this environment is a cloud-based IDE, you can export your project to your local machine or GitHub using these methods:
 
 ### 1. Using the Terminal (Recommended for GitHub)
-There is a terminal available at the bottom of this workspace. 
+There is a built-in terminal at the **bottom** of this workspace. 
 
 **How to find it:**
-- Look at the **bottom panel** of your screen.
-- Click the tab labeled **"Terminal"**.
-- If you don't see the bottom panel, look for the **Terminal icon** (a small `>_` symbol) in the bottom toolbar and click it to toggle the panel visibility.
+- **Look at the bottom toolbar:** Look for a small icon that looks like a command prompt `>_` or the word **"Terminal"**.
+- **If it's hidden:** Click the `>_` icon in the bottom-left or bottom-right utility bar to "slide" the panel up.
+- **Keyboard Shortcut:** Press `Ctrl + \`` (the backtick key next to the '1') to toggle the terminal window.
+- **Fixed Position:** Note that the terminal is fixed to the bottom panel and cannot be moved to the top of the screen.
 
 **Commands to push to GitHub:**
 1. **Create a new repository** on GitHub.
