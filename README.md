@@ -3,35 +3,38 @@
 
 This is a premium fan-engagement platform built with Next.js, Tailwind CSS, and Capacitor. It features a custom Admin Dashboard, real-time community management, aesthetic fan letters, and a mobile-ready architecture.
 
-## 🚀 How to push to GitHub
+## 🚀 How to Export from Firebase Studio
 
-To host this project on your own GitHub account, follow these steps:
+Since this environment is a cloud-based IDE, you can export your project to your local machine or GitHub using these methods:
 
-1. **Create a new repository** on GitHub (do not initialize with a README or License).
-2. **Initialize Git** in your local project folder:
+### 1. Using the Terminal (Recommended for GitHub)
+There is a terminal available at the bottom of this workspace. You can use it to push your code directly to GitHub:
+
+1. **Create a new repository** on GitHub.
+2. **In the terminal below**, run:
    ```bash
    git init
-   ```
-3. **Add all files**:
-   ```bash
    git add .
-   ```
-4. **Commit your changes**:
-   ```bash
    git commit -m "Initial commit: SKYVERSE platform launch"
-   ```
-5. **Rename your branch** to main:
-   ```bash
    git branch -M main
-   ```
-6. **Add the remote repository** (replace `<your-username>` and `<your-repo-name>`):
-   ```bash
    git remote add origin https://github.com/<your-username>/<your-repo-name>.git
-   ```
-7. **Push to GitHub**:
-   ```bash
    git push -u origin main
    ```
+
+### 2. Manual Download
+If you want to download individual files to your local machine:
+1. Right-click on any file or folder in the **File Explorer** on the left.
+2. Select **Download** (if available in your browser) or copy the content into a local file.
+3. For the entire project, the GitHub method above is the fastest way to "download" everything at once.
+
+## 📱 Mobile Release (Google Play / App Store)
+
+The project is configured with **Capacitor**. To build for mobile:
+1. Export the project to your local machine.
+2. Install dependencies: `npm install`.
+3. Build the web project: `npm run static-export`.
+4. Add the Android platform: `npx cap add android`.
+5. Open in Android Studio: `npx cap open android`.
 
 ## ✨ Features
 
