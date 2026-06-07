@@ -61,6 +61,16 @@ export interface Post {
   };
 }
 
+export interface LiveStream {
+  id: string;
+  communityId: string;
+  artistId: string;
+  artistName: string;
+  title: string;
+  thumbnailUrl: string;
+  isLive: boolean;
+}
+
 export interface DMRequest {
   id: string;
   senderId: string;

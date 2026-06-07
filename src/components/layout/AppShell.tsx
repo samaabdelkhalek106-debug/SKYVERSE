@@ -19,7 +19,12 @@ export default function AppShell({ children, userRole }: AppShellProps) {
   useEffect(() => {
     const user = store.getUser('fan-1');
     if (user) setCurrentUser(user);
+    
+    // Initial logo load
     setLogo(store.getAppLogo());
+
+    // Listen for potential store changes if this was a more complex app
+    // For this prototype, we'll just check logo on mount.
   }, []);
 
   const currentRole = userRole || currentUser?.role || 'fan';
@@ -30,7 +35,7 @@ export default function AppShell({ children, userRole }: AppShellProps) {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 mx-auto max-w-5xl">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md transform group-hover:scale-110 transition-transform">
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md transform group-hover:scale-110 transition-transform bg-white">
               {logo ? (
                 <Image src={logo} alt="Skyverse" fill className="object-cover" />
               ) : (
@@ -39,7 +44,7 @@ export default function AppShell({ children, userRole }: AppShellProps) {
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-black font-headline text-accent tracking-tighter leading-none">SKYVERSE</span>
-              <span className="text-[8px] font-bold text-primary-foreground tracking-[0.2em] uppercase opacity-60">Ciel Entertainment</span>
+              <span className="text-[8px] font-bold text-accent/60 tracking-[0.2em] uppercase">Ciel Entertainment</span>
             </div>
           </Link>
           

@@ -12,7 +12,7 @@ import { Community, UserProfile, Member, SocialHighlight } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
@@ -26,9 +26,12 @@ export default function AdminDashboard() {
     name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: []
   });
 
+  const [memberDraft, setMemberDraft] = useState<Partial<Member>>({ name: '', description: '', imageUrl: '' });
+
   const appLogoInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
+  const memberPhotoRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setCommunities(store.getCommunities());
@@ -44,7 +47,38 @@ export default function AdminDashboard() {
         const result = reader.result as string;
         store.setAppLogo(result);
         setAppLogo(result);
+        // Force a UI refresh if necessary, though state here handles it
         toast({ title: "App Logo Updated", description: "Your custom brand logo is now live." });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAddMemberToDraft = () => {
+    if (!memberDraft.name) {
+      toast({ title: "Error", description: "Member name is required." });
+      return;
+    }
+    const newMember: Member = {
+      id: Math.random().toString(36).substr(2, 9),
+      name: memberDraft.name || '',
+      description: memberDraft.description || '',
+      imageUrl: memberDraft.imageUrl || 'https://picsum.photos/seed/member/400/400'
+    };
+    setNewCommunity({ ...newCommunity, members: [...(newCommunity.members || []), newMember] });
+    setMemberDraft({ name: '', description: '', imageUrl: '' });
+  };
+
+  const removeMemberFromDraft = (id: string) => {
+    setNewCommunity({ ...newCommunity, members: newCommunity.members?.filter(m => m.id !== id) });
+  };
+
+  const handleMemberPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setMemberDraft({ ...memberDraft, imageUrl: reader.result as string });
       };
       reader.readAsDataURL(file);
     }
@@ -63,32 +97,20 @@ export default function AdminDashboard() {
       logoUrl: newCommunity.logoUrl || 'https://picsum.photos/seed/logo/200',
       bannerUrl: newCommunity.bannerUrl || 'https://picsum.photos/seed/banner/800/300',
       membersInfo: (newCommunity.members || []).map(m => m.name).join(', '),
-      artistIds: [],
+      artistIds: (newCommunity.members || []).map(m => m.id),
       members: newCommunity.members || [],
       socialHighlights: newCommunity.socialHighlights || []
     };
     store.addCommunity(comm);
     setCommunities([...communities, comm]);
     setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [] });
-    toast({ title: "Community Created" });
+    toast({ title: "Community Created", description: `${comm.name} is now live.` });
   };
 
   const handleDeleteCommunity = (id: string) => {
     store.deleteCommunity(id);
     setCommunities(communities.filter(c => c.id !== id));
     toast({ title: "Community Deleted" });
-  };
-
-  const handleAddSocial = () => {
-    const highlight: SocialHighlight = {
-      id: Math.random().toString(36).substr(2, 9),
-      platform: 'YouTube',
-      url: 'https://youtube.com',
-      previewUrl: 'https://picsum.photos/seed/social/600/400',
-      title: 'New Content Promotion'
-    };
-    setNewCommunity({ ...newCommunity, socialHighlights: [...(newCommunity.socialHighlights || []), highlight] });
-    toast({ title: "Social Placeholder Added" });
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'logo' | 'banner') => {
@@ -119,7 +141,7 @@ export default function AdminDashboard() {
         <Card className="rounded-[2rem] border-none shadow-xl overflow-hidden bg-white">
           <CardHeader className="bg-primary/10">
             <CardTitle className="flex items-center gap-2 text-accent"><Sparkles className="w-5 h-5" /> Global App Branding</CardTitle>
-            <CardDescription>Update your application's identity across the entire platform.</CardDescription>
+            <CardDescription>Upload your own app logo from your gallery.</CardDescription>
           </CardHeader>
           <CardContent className="p-8">
             <div className="flex items-center gap-6">
@@ -128,14 +150,14 @@ export default function AdminDashboard() {
                 <AvatarFallback>SKY</AvatarFallback>
               </Avatar>
               <div className="space-y-4">
-                <Label className="text-lg font-bold">App Logo from Gallery</Label>
+                <Label className="text-lg font-bold">App Logo</Label>
                 <div className="flex gap-4">
                   <Button onClick={() => appLogoInputRef.current?.click()} className="bg-accent text-white rounded-full">
-                    <ImageIcon className="w-4 h-4 mr-2" /> Upload New Logo
+                    <ImageIcon className="w-4 h-4 mr-2" /> Choose from Gallery
                   </Button>
                   <input type="file" ref={appLogoInputRef} onChange={handleAppLogoChange} className="hidden" accept="image/*" />
                 </div>
-                <p className="text-xs text-muted-foreground italic">Recommended: Square image, 512x512px</p>
+                <p className="text-xs text-muted-foreground italic">Your custom logo will appear in the header for all users.</p>
               </div>
             </div>
           </CardContent>
@@ -150,6 +172,7 @@ export default function AdminDashboard() {
           <TabsContent value="communities" className="space-y-8">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white">
               <CardContent className="p-8 space-y-8">
+                <h2 className="text-2xl font-bold text-accent">Create New Community</h2>
                 <div className="grid md:grid-cols-2 gap-8">
                   <div className="space-y-4">
                     <Label className="font-bold">Group Name</Label>
@@ -166,33 +189,57 @@ export default function AdminDashboard() {
                     <Label className="font-bold">Banner Image</Label>
                     <Button variant="outline" onClick={() => bannerInputRef.current?.click()} className="w-full rounded-xl">Upload Banner</Button>
                     <input type="file" ref={bannerInputRef} onChange={e => handleImageFileChange(e, 'banner')} className="hidden" accept="image/*" />
-                    {newCommunity.bannerUrl && <div className="h-16 w-full rounded-xl overflow-hidden"><img src={newCommunity.bannerUrl} className="w-full h-full object-cover" /></div>}
+                    {newCommunity.bannerUrl && <div className="h-16 w-full rounded-xl overflow-hidden mt-2"><img src={newCommunity.bannerUrl} className="w-full h-full object-cover" /></div>}
                   </div>
                 </div>
 
-                <div className="pt-6 border-t">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold text-lg flex items-center gap-2"><Globe className="w-5 h-5 text-primary" /> Social Highlights</h3>
-                    <Button variant="ghost" onClick={handleAddSocial} className="text-primary font-bold">+ Add Link</Button>
+                {/* Member Builder */}
+                <div className="pt-8 border-t space-y-6">
+                  <h3 className="text-xl font-bold flex items-center gap-2"><UserPlus className="w-5 h-5 text-primary" /> Member Introductions</h3>
+                  
+                  <div className="bg-slate-50 p-6 rounded-3xl space-y-4">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Member Name</Label>
+                        <Input value={memberDraft.name} onChange={e => setMemberDraft({...memberDraft, name: e.target.value})} placeholder="e.g. J-Hope" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Photo</Label>
+                        <Button variant="outline" onClick={() => memberPhotoRef.current?.click()} className="w-full">Upload Photo</Button>
+                        <input type="file" ref={memberPhotoRef} onChange={handleMemberPhotoChange} className="hidden" accept="image/*" />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Detailed Bio / Description</Label>
+                      <Textarea value={memberDraft.description} onChange={e => setMemberDraft({...memberDraft, description: e.target.value})} placeholder="Write a charming introduction for the fans..." className="min-h-[100px]" />
+                    </div>
+                    <Button onClick={handleAddMemberToDraft} className="w-full bg-primary text-accent hover:opacity-90">Confirm & Add Member</Button>
                   </div>
-                  <p className="text-xs text-muted-foreground mb-4">Promote your YouTube, Instagram, or TikTok content in the Highlights tab.</p>
-                  {newCommunity.socialHighlights && newCommunity.socialHighlights.length > 0 && (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      {newCommunity.socialHighlights.map((sh, i) => (
-                        <div key={i} className="bg-slate-50 p-2 rounded-xl border border-dashed border-primary">
-                          <img src={sh.previewUrl} className="w-full h-16 object-cover rounded-lg mb-2" />
-                          <p className="text-[10px] font-bold truncate">{sh.title}</p>
+
+                  {newCommunity.members && newCommunity.members.length > 0 && (
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {newCommunity.members.map((m, i) => (
+                        <div key={i} className="flex items-center justify-between p-4 bg-white border border-primary/20 rounded-2xl">
+                          <div className="flex items-center gap-3">
+                            <Avatar><AvatarImage src={m.imageUrl} /></Avatar>
+                            <div>
+                              <p className="font-bold text-sm">{m.name}</p>
+                              <p className="text-[10px] text-muted-foreground truncate max-w-[150px]">{m.description}</p>
+                            </div>
+                          </div>
+                          <Button variant="ghost" size="icon" onClick={() => removeMemberFromDraft(m.id)}><X className="w-4 h-4 text-red-500" /></Button>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
 
-                <Button onClick={handleCreateCommunity} className="w-full bg-primary text-accent rounded-full h-14 font-bold text-lg">Create Community</Button>
+                <Button onClick={handleCreateCommunity} className="w-full bg-accent text-white rounded-full h-14 font-bold text-lg">Launch Community</Button>
               </CardContent>
             </Card>
 
             <div className="grid gap-6">
+              <h2 className="text-2xl font-bold text-accent px-2">Manage Communities</h2>
               {communities.map(c => (
                 <Card key={c.id} className="rounded-3xl border-none shadow-md overflow-hidden flex flex-col md:flex-row bg-white">
                   <div className="w-full md:w-48 h-32 md:h-auto"><img src={c.logoUrl} className="w-full h-full object-cover" /></div>
@@ -200,6 +247,7 @@ export default function AdminDashboard() {
                     <div>
                       <h3 className="text-xl font-bold text-accent">{c.name}</h3>
                       <p className="text-sm text-muted-foreground">{c.slogan}</p>
+                      <p className="text-[10px] text-primary font-bold mt-1">{c.members?.length || 0} Members added</p>
                     </div>
                     <div className="flex gap-2">
                       <Button variant="outline" size="icon" className="rounded-full"><Edit className="w-4 h-4" /></Button>

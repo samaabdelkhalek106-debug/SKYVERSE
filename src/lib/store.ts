@@ -9,7 +9,7 @@ const INITIAL_COMMUNITIES: Community[] = [
     description: 'The hottest group under CIEL Ent. Known for their explosive performances and soulful vocals.',
     logoUrl: PlaceHolderImages.find(i => i.id === 'bonfire-logo')?.imageUrl || '',
     bannerUrl: PlaceHolderImages.find(i => i.id === 'banner-default')?.imageUrl || '',
-    membersInfo: 'Kael, Leo, Shin, Haru',
+    membersInfo: 'Kael, Leo',
     artistIds: ['user-kael', 'user-leo'],
     members: [
       { id: 'user-kael', name: 'Kael', description: 'The power vocal who can reach any high note with ease.', imageUrl: 'https://picsum.photos/seed/kael/400/400' },
@@ -43,9 +43,27 @@ export class SkyverseStore {
       createdAt: new Date().toISOString(),
       likes: 500,
       commentsCount: 20
+    },
+    {
+      id: 'p2',
+      communityId: '1',
+      authorId: 'admin-ciel',
+      authorName: 'CEO_CIEL',
+      authorRole: 'admin',
+      type: 'announcement',
+      content: 'Welcome to SKYVERSE! We are excited to launch this new platform for fans and artists.',
+      createdAt: new Date().toISOString(),
+      likes: 1200,
+      commentsCount: 45
     }
   ];
   private users: UserProfile[] = [...INITIAL_USERS];
+  private lives: LiveStream[] = [
+    { id: 'live-1', communityId: '1', artistId: 'user-kael', artistName: 'Kael', title: 'Afternoon Chat with Fans', thumbnailUrl: 'https://picsum.photos/seed/live1/600/400', isLive: true }
+  ];
+  private dmRequests: DMRequest[] = [
+    { id: 'dm-1', senderId: 'fan-1', senderName: 'SkyFan_99', receiverId: 'user-kael', receiverName: 'Kael', receiverAvatar: 'https://picsum.photos/seed/kael/200', status: 'accepted', createdAt: new Date().toISOString() }
+  ];
   private appLogo: string = PlaceHolderImages.find(img => img.id === 'app-logo-main')?.imageUrl || '';
 
   getAppLogo() { return this.appLogo; }
@@ -67,6 +85,11 @@ export class SkyverseStore {
   getUser(id: string) { return this.users.find(u => u.id === id); }
   updateUserRole(userId: string, role: UserRole) { this.users = this.users.map(u => u.id === userId ? { ...u, role } : u); }
   updateUser(userId: string, data: Partial<UserProfile>) { this.users = this.users.map(u => u.id === userId ? { ...u, ...data } : u); }
+
+  getLives() { return this.lives; }
+  getDMRequests(userId: string) { 
+    return this.dmRequests.filter(dm => dm.senderId === userId || dm.receiverId === userId); 
+  }
 }
 
 export const store = new SkyverseStore();
