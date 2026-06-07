@@ -45,6 +45,7 @@ If you are accessing this workspace on a phone and only see "Preview" and "Chat"
 ### 🛠 Troubleshooting Mobile Terminal
 If the terminal is still not visible on mobile:
 - **Icon Search**: Look for the small `>_` symbol in the **extreme bottom-left corner** of the browser window.
+- **Important Note**: Do NOT click the orange/yellow floating button with a squiggle icon (Annotate). That is a chat tool, not the terminal.
 - **Pinch to Zoom**: Sometimes the UI is small; zoom in on the bottom bar to find the "Terminal" tab.
 - **Browser Compatibility**: Ensure you are using the latest version of Chrome or Safari.
 
