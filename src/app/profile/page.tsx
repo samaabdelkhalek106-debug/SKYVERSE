@@ -49,7 +49,8 @@ export default function ProfilePage() {
     setIsEditing(false);
   };
 
-  const handleImageClick = () => {
+  const handleImageClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent triggering the banner click
     if (isEditing && fileInputRef.current) {
       fileInputRef.current.click();
     }
@@ -66,7 +67,7 @@ export default function ProfilePage() {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setFormData({ ...formData, avatarUrl: reader.result as string });
+        setFormData(prev => ({ ...prev, avatarUrl: reader.result as string }));
       };
       reader.readAsDataURL(file);
     }
@@ -77,7 +78,7 @@ export default function ProfilePage() {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setFormData({ ...formData, bannerUrl: reader.result as string });
+        setFormData(prev => ({ ...prev, bannerUrl: reader.result as string }));
       };
       reader.readAsDataURL(file);
     }
@@ -98,33 +99,47 @@ export default function ProfilePage() {
         </div>
 
         <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white">
-          <div 
-            className={cn(
-              "h-48 relative overflow-hidden group/banner",
-              isEditing ? "cursor-pointer" : "cursor-default"
-            )}
-            onClick={handleBannerClick}
-          >
-            {formData.bannerUrl || user.bannerUrl ? (
-              <img src={isEditing ? formData.bannerUrl : user.bannerUrl} className="w-full h-full object-cover" alt="Profile Banner" />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-r from-primary to-accent" />
-            )}
-            
-            {isEditing && (
-              <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover/banner:opacity-100 transition-opacity">
-                <div className="bg-white/90 backdrop-blur p-4 rounded-2xl shadow-lg flex items-center gap-2">
-                  <Camera className="text-accent w-6 h-6" />
-                  <span className="font-bold text-accent">Change Cover Photo</span>
+          <div className="relative">
+            {/* Banner Section */}
+            <div 
+              className={cn(
+                "h-48 relative overflow-hidden group/banner",
+                isEditing ? "cursor-pointer" : "cursor-default"
+              )}
+              onClick={handleBannerClick}
+            >
+              {(isEditing ? formData.bannerUrl : user.bannerUrl) ? (
+                <img 
+                  src={isEditing ? formData.bannerUrl : user.bannerUrl} 
+                  className="w-full h-full object-cover" 
+                  alt="Profile Banner" 
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-r from-primary to-accent opacity-80" />
+              )}
+              
+              {isEditing && (
+                <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover/banner:opacity-100 transition-opacity">
+                  <div className="bg-white/90 backdrop-blur p-3 rounded-2xl shadow-lg flex items-center gap-2">
+                    <Camera className="text-accent w-5 h-5" />
+                    <span className="font-bold text-xs text-accent">Change Cover</span>
+                  </div>
                 </div>
-              </div>
-            )}
-            <input type="file" ref={bannerInputRef} onChange={handleBannerFileChange} className="hidden" accept="image/*" />
+              )}
+              <input type="file" ref={bannerInputRef} onChange={handleBannerFileChange} className="hidden" accept="image/*" />
+            </div>
 
+            {/* Avatar Section - Positioned relative to the card/banner */}
             <div className="absolute -bottom-12 left-8 z-20">
               <div className="relative group" onClick={handleImageClick}>
-                <Avatar className={`w-28 h-28 border-4 border-white shadow-xl ${isEditing ? 'cursor-pointer' : ''}`}>
-                  <AvatarImage src={isEditing ? formData.avatarUrl : user.avatarUrl} className="object-cover" />
+                <Avatar className={cn(
+                  "w-28 h-28 border-4 border-white shadow-xl transition-all",
+                  isEditing && "cursor-pointer ring-4 ring-primary/40"
+                )}>
+                  <AvatarImage 
+                    src={isEditing ? formData.avatarUrl : user.avatarUrl} 
+                    className="object-cover" 
+                  />
                   <AvatarFallback className="bg-secondary text-accent text-2xl font-bold">
                     {user.username[0]}
                   </AvatarFallback>
