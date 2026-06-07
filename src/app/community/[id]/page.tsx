@@ -174,6 +174,7 @@ export default function CommunityPage() {
   const canInteract = isJoined || userIsAdmin || userIsArtist;
 
   const dynamicBrandColor = community?.brandColor || '#d5e8f6';
+  const dynamicAccentColor = community?.accentColor || '#092a43';
 
   return (
     <AppShell userRole={currentUser?.role}>
@@ -222,7 +223,11 @@ export default function CommunityPage() {
                   <ShadcnTabsTrigger 
                     key={tab} 
                     value={tab.toLowerCase()}
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-accent dark:data-[state=active]:border-primary data-[state=active]:text-accent dark:data-[state=active]:text-primary rounded-none h-12 px-1 text-muted-foreground font-semibold whitespace-nowrap"
+                    style={activeTab === tab.toLowerCase() ? { borderBottomColor: dynamicAccentColor, color: dynamicAccentColor } : {}}
+                    className={cn(
+                      "data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 rounded-none h-12 px-1 text-muted-foreground font-semibold whitespace-nowrap transition-colors",
+                      activeTab === tab.toLowerCase() ? "" : "hover:text-accent dark:hover:text-primary"
+                    )}
                   >
                     {tab}
                   </ShadcnTabsTrigger>
@@ -234,8 +239,8 @@ export default function CommunityPage() {
               <ShadcnTabsContent value="highlight" className="mt-0 space-y-8">
                 {community?.socialHighlights && (
                   <div className="space-y-4">
-                    <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent dark:text-foreground">
-                      <Globe className="w-6 h-6 text-primary" /> Social Highlights
+                    <h3 className="font-headline font-bold text-xl flex items-center gap-2" style={{ color: dynamicAccentColor }}>
+                      <Globe className="w-6 h-6" style={{ color: dynamicBrandColor }} /> Social Highlights
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {community.socialHighlights.map((sh) => (
@@ -248,7 +253,7 @@ export default function CommunityPage() {
                             <Badge className="absolute top-2 left-2 bg-black/60 text-[10px] border-none">{sh.platform}</Badge>
                           </div>
                           <div className="p-3">
-                            <h4 className="text-xs font-bold text-accent dark:text-foreground truncate">{sh.title}</h4>
+                            <h4 className="text-xs font-bold truncate" style={{ color: dynamicAccentColor }}>{sh.title}</h4>
                             <p className="text-[10px] text-muted-foreground truncate">{sh.url}</p>
                           </div>
                         </Card>
@@ -258,7 +263,7 @@ export default function CommunityPage() {
                 )}
 
                 <div className="space-y-6">
-                  <h3 className="font-headline font-bold text-xl flex items-center gap-2 text-accent dark:text-foreground">
+                  <h3 className="font-headline font-bold text-xl flex items-center gap-2" style={{ color: dynamicAccentColor }}>
                     <Users className="w-6 h-6" /> Meet the Members
                   </h3>
                   <div className="grid gap-6">
@@ -270,9 +275,14 @@ export default function CommunityPage() {
                             <AvatarFallback>{member.name[0]}</AvatarFallback>
                           </Avatar>
                           <div className="flex-1">
-                            <h4 className="font-bold text-2xl text-accent dark:text-foreground">{member.name}</h4>
+                            <h4 className="font-bold text-2xl" style={{ color: dynamicAccentColor }}>{member.name}</h4>
                             <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 line-clamp-3 leading-relaxed">{member.description}</p>
-                            <Button size="sm" variant="outline" className="mt-4 rounded-full border-primary text-primary hover:bg-primary/10">
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              style={{ borderColor: dynamicBrandColor, color: dynamicBrandColor }}
+                              className="mt-4 rounded-full hover:bg-primary/10"
+                            >
                               <MessageCircle className="w-4 h-4 mr-2" /> Message {member.name}
                             </Button>
                           </div>
@@ -301,8 +311,8 @@ export default function CommunityPage() {
                 {/* Moments / Stories Section */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between px-1">
-                    <h3 className="font-bold text-lg flex items-center gap-2 text-accent dark:text-foreground">
-                      <History className="w-5 h-5 text-primary" /> Moments
+                    <h3 className="font-bold text-lg flex items-center gap-2" style={{ color: dynamicAccentColor }}>
+                      <History className="w-5 h-5" style={{ color: dynamicBrandColor }} /> Moments
                     </h3>
                   </div>
                   <div className="flex gap-4 overflow-x-auto pb-4 no-scrollbar px-1">
@@ -310,9 +320,10 @@ export default function CommunityPage() {
                       <div className="flex flex-col items-center gap-2 shrink-0">
                         <button 
                           onClick={() => momentFileInputRef.current?.click()}
-                          className="w-16 h-16 rounded-full border-2 border-dashed border-primary flex items-center justify-center bg-primary/5 hover:bg-primary/10 transition-colors"
+                          style={{ borderColor: dynamicBrandColor }}
+                          className="w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center bg-primary/5 hover:bg-primary/10 transition-colors"
                         >
-                          <Camera className="w-6 h-6 text-primary" />
+                          <Camera className="w-6 h-6" style={{ color: dynamicBrandColor }} />
                         </button>
                         <span className="text-[10px] font-bold text-muted-foreground">Add</span>
                         <input type="file" ref={momentFileInputRef} className="hidden" accept="image/*,video/*" onChange={handleMomentSubmit} />
@@ -330,7 +341,7 @@ export default function CommunityPage() {
                             <AvatarFallback>{moment.artistName[0]}</AvatarFallback>
                           </Avatar>
                         </div>
-                        <span className="text-[10px] font-bold text-accent dark:text-foreground truncate w-16 text-center">{moment.artistName}</span>
+                        <span className="text-[10px] font-bold truncate w-16 text-center" style={{ color: dynamicAccentColor }}>{moment.artistName}</span>
                       </div>
                     ))}
                   </div>
@@ -344,18 +355,18 @@ export default function CommunityPage() {
 
               <ShadcnTabsContent value="media" className="space-y-4">
                 {userIsAdmin && (
-                  <Card className="p-4 rounded-3xl border-dashed border-2 border-primary/40 bg-primary/5 mb-4">
+                  <Card className="p-4 rounded-3xl border-dashed border-2 bg-primary/5 mb-4" style={{ borderColor: `${dynamicBrandColor}66` }}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-                          <ImageIcon className="text-accent w-5 h-5" />
+                        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: dynamicBrandColor }}>
+                          <ImageIcon className="w-5 h-5" style={{ color: dynamicAccentColor }} />
                         </div>
                         <div>
                           <p className="font-bold text-sm">Post Official Media</p>
                           <p className="text-xs text-muted-foreground">Admins only can post here.</p>
                         </div>
                       </div>
-                      <Button onClick={() => setIsActionOpen(true)} className="rounded-full bg-accent text-white h-10 px-6">Upload</Button>
+                      <Button onClick={() => setIsActionOpen(true)} className="rounded-full text-white h-10 px-6" style={{ backgroundColor: dynamicAccentColor }}>Upload</Button>
                     </div>
                   </Card>
                 )}
@@ -364,7 +375,7 @@ export default function CommunityPage() {
 
               <ShadcnTabsContent value="live" className="space-y-8">
                 <div className="space-y-4">
-                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent dark:text-foreground">
+                   <h3 className="font-bold text-lg flex items-center gap-2" style={{ color: dynamicAccentColor }}>
                      <Radio className="w-5 h-5 text-red-500 animate-pulse" /> Live Now
                    </h3>
                    {lives.filter(l => l.isLive).map(live => (
@@ -389,7 +400,7 @@ export default function CommunityPage() {
                 </div>
 
                 <div className="space-y-4">
-                   <h3 className="font-bold text-lg flex items-center gap-2 text-accent dark:text-foreground">
+                   <h3 className="font-bold text-lg flex items-center gap-2" style={{ color: dynamicAccentColor }}>
                      <Video className="w-5 h-5" /> Past Streams Archive
                    </h3>
                    <div className="grid gap-6">
@@ -408,7 +419,7 @@ export default function CommunityPage() {
                          </div>
                          <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                            <div>
-                             <h4 className="font-bold text-accent dark:text-foreground">{past.title}</h4>
+                             <h4 className="font-bold" style={{ color: dynamicAccentColor }}>{past.title}</h4>
                              <p className="text-xs text-muted-foreground">{past.artistName} • Recorded Session</p>
                            </div>
                            <div className="flex items-center gap-3 bg-slate-50 dark:bg-accent/10 p-2 rounded-2xl">
@@ -422,7 +433,7 @@ export default function CommunityPage() {
                          </div>
                          {isTranslationEnabled && past.hasTranslation && (
                            <div className="px-5 pb-5 pt-0">
-                             <div className="bg-primary/10 border border-primary/20 p-4 rounded-2xl text-xs leading-relaxed italic text-accent dark:text-foreground">
+                             <div className="bg-primary/10 border border-primary/20 p-4 rounded-2xl text-xs leading-relaxed italic" style={{ color: dynamicAccentColor }}>
                                <p className="font-bold mb-1 flex items-center gap-1"><Languages className="w-3 h-3" /> Real-time Subtitles:</p>
                                "I'm so glad everyone could join today! This concert meant the world to us and we can't wait to see you again soon..."
                              </div>
@@ -608,7 +619,7 @@ export default function CommunityPage() {
 
           <Dialog open={isActionOpen} onOpenChange={setIsActionOpen}>
             <DialogTrigger asChild>
-              <Button size="icon" className="w-16 h-16 rounded-full shadow-2xl bg-accent text-white border-4 border-white dark:border-background transition-transform hover:scale-110">
+              <Button size="icon" style={{ backgroundColor: dynamicAccentColor }} className="w-16 h-16 rounded-full shadow-2xl text-white border-4 border-white dark:border-background transition-transform hover:scale-110">
                 <Plus className="w-8 h-8" />
               </Button>
             </DialogTrigger>
@@ -616,17 +627,17 @@ export default function CommunityPage() {
               <div className="grid gap-4">
                 {userIsAdmin ? (
                   <>
-                    <Button className="h-16 rounded-2xl bg-accent text-white font-bold" onClick={() => { setActiveTab('media'); setIsActionOpen(false); }}>Post Media</Button>
-                    <Button variant="outline" className="h-16 rounded-2xl border-primary text-accent dark:text-foreground font-bold" onClick={() => { setActiveTab('highlight'); setIsActionOpen(false); }}>Update Highlights</Button>
+                    <Button style={{ backgroundColor: dynamicAccentColor }} className="h-16 rounded-2xl text-white font-bold" onClick={() => { setActiveTab('media'); setIsActionOpen(false); }}>Post Media</Button>
+                    <Button variant="outline" style={{ borderColor: dynamicBrandColor, color: dynamicAccentColor }} className="h-16 rounded-2xl font-bold" onClick={() => { setActiveTab('highlight'); setIsActionOpen(false); }}>Update Highlights</Button>
                   </>
                 ) : userIsArtist ? (
                   <>
-                    <Button className="h-16 rounded-2xl bg-primary text-accent font-bold" onClick={() => { setActiveTab('artist'); setIsActionOpen(false); }}>Artist Update</Button>
+                    <Button style={{ backgroundColor: dynamicBrandColor, color: dynamicAccentColor }} className="h-16 rounded-2xl font-bold" onClick={() => { setActiveTab('artist'); setIsActionOpen(false); }}>Artist Update</Button>
                     <Button variant="outline" className="h-16 rounded-2xl border-red-500 text-red-500 font-bold" onClick={() => { setActiveTab('live'); setIsActionOpen(false); }}>Start LIVE</Button>
                   </>
                 ) : (
                   <>
-                    <Button className="h-16 rounded-2xl bg-primary text-accent font-bold" onClick={() => { setActiveTab('fan'); setIsActionOpen(false); }}>Post to Feed</Button>
+                    <Button style={{ backgroundColor: dynamicBrandColor, color: dynamicAccentColor }} className="h-16 rounded-2xl font-bold" onClick={() => { setActiveTab('fan'); setIsActionOpen(false); }}>Post to Feed</Button>
                     <Button className="h-16 rounded-2xl bg-pink-100 text-pink-600 font-bold" onClick={() => { setIsLetterOpen(true); setIsActionOpen(false); }}>Fan Letter</Button>
                   </>
                 )}

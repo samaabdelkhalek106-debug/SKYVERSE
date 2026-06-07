@@ -41,6 +41,7 @@ export interface Community {
   socialHighlights?: SocialHighlight[];
   nameColor?: string;
   brandColor?: string;
+  accentColor?: string;
 }
 
 export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media' | 'fanletter';

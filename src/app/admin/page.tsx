@@ -27,7 +27,7 @@ export default function AdminDashboard() {
   const [heroSubtext, setHeroSubtext] = useState('');
   
   const [newCommunity, setNewCommunity] = useState<Partial<Community>>({
-    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6'
+    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43'
   });
 
   const [editingCommunity, setEditingCommunity] = useState<Community | null>(null);
@@ -132,11 +132,12 @@ export default function AdminDashboard() {
       members: newCommunity.members || [],
       socialHighlights: newCommunity.socialHighlights || [],
       nameColor: newCommunity.nameColor || '#092a43',
-      brandColor: newCommunity.brandColor || '#d5e8f6'
+      brandColor: newCommunity.brandColor || '#d5e8f6',
+      accentColor: newCommunity.accentColor || '#092a43'
     };
     store.addCommunity(comm);
     setCommunities([...communities, comm]);
-    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6' });
+    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43' });
     toast({ title: "Community Created", description: `${comm.name} is now live.` });
   };
 
@@ -268,6 +269,13 @@ export default function AdminDashboard() {
                           <span className="text-xs font-mono text-muted-foreground">{newCommunity.brandColor}</span>
                         </div>
                       </div>
+                      <div className="space-y-2">
+                        <Label className="font-bold flex items-center gap-2"><Palette className="w-4 h-4" /> Tabs & Accent Color</Label>
+                        <div className="flex items-center gap-3">
+                          <Input type="color" value={newCommunity.accentColor} onChange={e => setNewCommunity({...newCommunity, accentColor: e.target.value})} className="w-12 h-10 p-1" />
+                          <span className="text-xs font-mono text-muted-foreground">{newCommunity.accentColor}</span>
+                        </div>
+                      </div>
                     </div>
 
                     <Label className="font-bold">Community Logo</Label>
@@ -362,11 +370,20 @@ export default function AdminDashboard() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="space-y-2">
-                                <Label>Brand Color (Join Button & Fans)</Label>
-                                <div className="flex items-center gap-2">
-                                  <Input type="color" value={editingCommunity.brandColor} onChange={e => setEditingCommunity({...editingCommunity, brandColor: e.target.value})} className="w-12 h-10 p-1" />
-                                  <span className="text-xs font-mono">{editingCommunity.brandColor}</span>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                  <Label>Brand Color (Join & Fans)</Label>
+                                  <div className="flex items-center gap-2">
+                                    <Input type="color" value={editingCommunity.brandColor} onChange={e => setEditingCommunity({...editingCommunity, brandColor: e.target.value})} className="w-12 h-10 p-1" />
+                                    <span className="text-xs font-mono">{editingCommunity.brandColor}</span>
+                                  </div>
+                                </div>
+                                <div className="space-y-2">
+                                  <Label>Tabs & Accent Color</Label>
+                                  <div className="flex items-center gap-2">
+                                    <Input type="color" value={editingCommunity.accentColor} onChange={e => setEditingCommunity({...editingCommunity, accentColor: e.target.value})} className="w-12 h-10 p-1" />
+                                    <span className="text-xs font-mono">{editingCommunity.accentColor}</span>
+                                  </div>
                                 </div>
                               </div>
                               <div className="space-y-2">
