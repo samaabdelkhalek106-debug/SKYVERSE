@@ -33,24 +33,24 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
   return (
     <Card className={cn(
       "mb-4 border-none shadow-sm overflow-hidden rounded-[2rem] border border-primary/10 transition-all",
-      isFanLetter ? cn(post.letterConfig?.background || "bg-pink-50", "shadow-lg") : "bg-white"
+      isFanLetter ? cn(post.letterConfig?.background || "bg-pink-50 dark:bg-pink-900/30", "shadow-lg") : "bg-card"
     )}>
       <CardHeader className="flex flex-row items-center justify-between p-5 pb-2">
         <div className="flex items-center gap-3">
           <Avatar className={cn(
             "h-11 w-11",
-            isArtist ? "ring-2 ring-primary ring-offset-2" : "ring-1 ring-slate-100"
+            isArtist ? "ring-2 ring-primary ring-offset-2" : "ring-1 ring-slate-100 dark:ring-slate-800"
           )}>
             <AvatarImage src={post.authorAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${post.authorName}`} />
             <AvatarFallback>{post.authorName[0]}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <span className={cn("font-bold text-sm", isArtist ? 'text-accent' : 'text-slate-700')}>
+              <span className={cn("font-bold text-sm", isArtist ? 'text-accent dark:text-foreground' : 'text-slate-700 dark:text-slate-200')}>
                 {post.authorName}
               </span>
               {isArtist && (
-                <Badge variant="default" className="bg-accent text-accent-foreground text-[8px] py-0 px-1.5 h-4 border-none">
+                <Badge variant="default" className="bg-accent dark:bg-primary text-accent-foreground dark:text-primary-foreground text-[8px] py-0 px-1.5 h-4 border-none">
                   Artist
                 </Badge>
               )}
@@ -62,14 +62,14 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
         </div>
         <div className="flex items-center gap-1">
           {(post.imageUrl || post.videoUrl) && (
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-black/5" onClick={handleDownload}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-black/5 dark:hover:bg-white/5" onClick={handleDownload}>
               <Download className="w-4 h-4" />
             </Button>
           )}
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-black/5">
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-black/5 dark:hover:bg-white/5">
                 <MoreHorizontal className="w-4 h-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -79,7 +79,7 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
               </DropdownMenuItem>
               {isAdmin && onDelete && (
                 <DropdownMenuItem 
-                  className="text-xs font-bold gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
+                  className="text-xs font-bold gap-2 text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
                   onClick={() => onDelete(post.id)}
                 >
                   <Trash2 className="w-3 h-3" /> Delete Post
@@ -100,14 +100,14 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
         )}
 
         {isFanLetter && (
-          <div className="flex items-center gap-1.5 mb-3 bg-white/40 backdrop-blur-sm w-fit px-4 py-1.5 rounded-full text-xs font-bold text-accent shadow-sm">
+          <div className="flex items-center gap-1.5 mb-3 bg-white/40 dark:bg-white/10 backdrop-blur-sm w-fit px-4 py-1.5 rounded-full text-xs font-bold text-accent dark:text-foreground shadow-sm">
             <User className="w-3.5 h-3.5" /> To: {post.recipientName}
           </div>
         )}
         
         <p className={cn(
           "text-sm leading-relaxed whitespace-pre-wrap",
-          isFanLetter ? "text-accent/80 font-medium italic text-lg" : "text-slate-800"
+          isFanLetter ? "text-accent/80 dark:text-foreground/80 font-medium italic text-lg" : "text-slate-800 dark:text-slate-200"
         )}>
           {post.content}
         </p>
@@ -133,7 +133,7 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
 
       <CardFooter className={cn(
         "px-6 py-4 flex items-center gap-6 mt-2",
-        isFanLetter ? "bg-black/5" : "border-t border-slate-50"
+        isFanLetter ? "bg-black/5 dark:bg-white/5" : "border-t dark:border-white/5"
       )}>
         <Button 
           variant="ghost" 
@@ -147,14 +147,14 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin }:
         <Button 
           variant="ghost" 
           size="sm" 
-          className="flex items-center gap-1.5 p-0 h-9 text-muted-foreground hover:text-accent hover:bg-transparent"
+          className="flex items-center gap-1.5 p-0 h-9 text-muted-foreground hover:text-accent dark:hover:text-primary hover:bg-transparent"
           onClick={() => onComment?.(post.id)}
         >
           <MessageCircle className="w-4 h-4" />
           <span className="text-xs font-bold">{post.commentsCount}</span>
         </Button>
         {isFanLetter && (
-           <Badge variant="ghost" className="ml-auto text-accent/40 text-[10px] font-bold">
+           <Badge variant="ghost" className="ml-auto text-accent/40 dark:text-foreground/40 text-[10px] font-bold">
              <Sparkles className="w-3 h-3 mr-1" /> Fan Letter
            </Badge>
         )}

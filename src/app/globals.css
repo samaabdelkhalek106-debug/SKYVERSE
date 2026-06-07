@@ -25,6 +25,28 @@
     --ring: 206 63% 90%;
     --radius: 1.5rem;
   }
+
+  .dark {
+    --background: 206 76% 15%; /* Dark Navy Background */
+    --foreground: 34 43% 96%; /* Beige Foreground */
+    --card: 206 76% 12%;
+    --card-foreground: 34 43% 96%;
+    --popover: 206 76% 10%;
+    --popover-foreground: 34 43% 96%;
+    --primary: 197 71% 73%; /* Sky Blue Accents */
+    --primary-foreground: 206 76% 15%;
+    --secondary: 206 50% 25%;
+    --secondary-foreground: 34 43% 96%;
+    --muted: 206 40% 20%;
+    --muted-foreground: 206 15% 65%;
+    --accent: 34 43% 90%; /* Beige Accents */
+    --accent-foreground: 206 76% 15%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 206 40% 25%;
+    --input: 206 40% 25%;
+    --ring: 197 71% 73%;
+  }
 }
 
 @layer base {
@@ -32,7 +54,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-300;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
