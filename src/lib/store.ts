@@ -66,12 +66,20 @@ export class SkyverseStore {
   ];
   private appLogo: string = PlaceHolderImages.find(img => img.id === 'app-logo-main')?.imageUrl || '';
   private heroImageUrl: string = 'https://picsum.photos/seed/skyverse/1200/600';
+  private heroHeadline: string = 'Reach the Sky with Your Idols';
+  private heroSubtext: string = 'Connect directly with CIEL Entertainment artists, watch exclusive lives, and join a global fandom.';
 
   getAppLogo() { return this.appLogo; }
   setAppLogo(logo: string) { this.appLogo = logo; }
 
   getHeroImageUrl() { return this.heroImageUrl; }
   setHeroImageUrl(url: string) { this.heroImageUrl = url; }
+
+  getHeroHeadline() { return this.heroHeadline; }
+  setHeroHeadline(text: string) { this.heroHeadline = text; }
+
+  getHeroSubtext() { return this.heroSubtext; }
+  setHeroSubtext(text: string) { this.heroSubtext = text; }
 
   getCommunities() { return this.communities; }
   getCommunity(id: string) { return this.communities.find(c => c.id === id); }

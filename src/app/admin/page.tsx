@@ -12,7 +12,7 @@ import { Community, UserProfile, Member, SocialHighlight } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon, Type } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
@@ -22,6 +22,8 @@ export default function AdminDashboard() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [appLogo, setAppLogo] = useState('');
   const [heroImage, setHeroImage] = useState('');
+  const [heroHeadline, setHeroHeadline] = useState('');
+  const [heroSubtext, setHeroSubtext] = useState('');
   
   const [newCommunity, setNewCommunity] = useState<Partial<Community>>({
     name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: []
@@ -40,6 +42,8 @@ export default function AdminDashboard() {
     setUsers(store.getUsers());
     setAppLogo(store.getAppLogo());
     setHeroImage(store.getHeroImageUrl());
+    setHeroHeadline(store.getHeroHeadline());
+    setHeroSubtext(store.getHeroSubtext());
   }, []);
 
   const handleAppLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,6 +72,12 @@ export default function AdminDashboard() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleSaveHeroText = () => {
+    store.setHeroHeadline(heroHeadline);
+    store.setHeroSubtext(heroSubtext);
+    toast({ title: "Hero Text Saved", description: "Home page content has been updated." });
   };
 
   const handleAddMemberToDraft = () => {
@@ -153,7 +163,6 @@ export default function AdminDashboard() {
           <Badge className="bg-primary text-accent px-4 py-2 rounded-full"><CheckCircle2 className="w-4 h-4 mr-2" /> Admin Mode</Badge>
         </div>
 
-        {/* Global Branding Card */}
         <div className="grid md:grid-cols-2 gap-6">
           <Card className="rounded-[2rem] border-none shadow-xl overflow-hidden bg-white">
             <CardHeader className="bg-primary/10">
@@ -179,11 +188,11 @@ export default function AdminDashboard() {
           <Card className="rounded-[2rem] border-none shadow-xl overflow-hidden bg-white">
             <CardHeader className="bg-primary/10">
               <CardTitle className="flex items-center gap-2 text-accent"><HomeIcon className="w-5 h-5" /> Home Page Hero</CardTitle>
-              <CardDescription>Change the large banner on the landing page.</CardDescription>
+              <CardDescription>Change the visual banner and text on the landing page.</CardDescription>
             </CardHeader>
-            <CardContent className="p-8">
+            <CardContent className="p-8 space-y-6">
               <div className="flex items-center gap-6">
-                <div className="w-20 h-20 rounded-2xl shadow-lg ring-4 ring-primary/20 overflow-hidden bg-slate-100">
+                <div className="w-20 h-20 rounded-2xl shadow-lg ring-4 ring-primary/20 overflow-hidden bg-slate-100 shrink-0">
                   <img src={heroImage} className="w-full h-full object-cover" />
                 </div>
                 <div className="space-y-4">
@@ -192,6 +201,18 @@ export default function AdminDashboard() {
                   </Button>
                   <input type="file" ref={heroImageInputRef} onChange={handleHeroImageChange} className="hidden" accept="image/*" />
                 </div>
+              </div>
+
+              <div className="space-y-4 pt-4 border-t">
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2"><Type className="w-4 h-4" /> Hero Headline</Label>
+                  <Input value={heroHeadline} onChange={e => setHeroHeadline(e.target.value)} placeholder="e.g. Reach the Sky with Your Idols" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2"><Type className="w-4 h-4" /> Hero Subtext</Label>
+                  <Textarea value={heroSubtext} onChange={e => setHeroSubtext(e.target.value)} placeholder="e.g. Connect directly with CIEL Entertainment artists..." className="min-h-[80px]" />
+                </div>
+                <Button onClick={handleSaveHeroText} className="w-full bg-primary text-accent hover:opacity-90">Save Hero Content</Button>
               </div>
             </CardContent>
           </Card>
@@ -227,7 +248,6 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* Member Builder */}
                 <div className="pt-8 border-t space-y-6">
                   <h3 className="text-xl font-bold flex items-center gap-2"><UserPlus className="w-5 h-5 text-primary" /> Member Introductions</h3>
                   

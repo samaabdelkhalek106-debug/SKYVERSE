@@ -19,18 +19,20 @@ export default function Home() {
   const [mediaPosts, setMediaPosts] = useState<Post[]>([]);
   const [liveStreams, setLiveStreams] = useState<LiveStream[]>([]);
   const [heroImageUrl, setHeroImageUrl] = useState('');
+  const [heroHeadline, setHeroHeadline] = useState('');
+  const [heroSubtext, setHeroSubtext] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Simulate fetching
     const timer = setTimeout(() => {
       setCommunities(store.getCommunities());
       const allPosts = store.getAllPosts();
       setAnnouncements(allPosts.filter(p => p.type === 'announcement' || p.type === 'artist').slice(0, 3));
-      // Media includes images OR videos
       setMediaPosts(allPosts.filter(p => p.imageUrl || p.videoUrl).slice(0, 6));
       setLiveStreams(store.getLives().filter(l => l.isLive));
       setHeroImageUrl(store.getHeroImageUrl());
+      setHeroHeadline(store.getHeroHeadline());
+      setHeroSubtext(store.getHeroSubtext());
       setIsLoading(false);
     }, 800);
     return () => clearTimeout(timer);
@@ -54,15 +56,14 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-t from-accent via-accent/40 to-transparent" />
           <div className="absolute bottom-10 left-10 right-10">
             <h1 className="text-4xl md:text-6xl font-bold font-headline text-white mb-4 drop-shadow-lg">
-              Reach the Sky with Your Idols
+              {heroHeadline || "Reach the Sky with Your Idols"}
             </h1>
             <p className="text-white/80 text-lg md:text-xl font-medium max-w-2xl drop-shadow-md">
-              Connect directly with CIEL Entertainment artists, watch exclusive lives, and join a global fandom.
+              {heroSubtext || "Connect directly with CIEL Entertainment artists, watch exclusive lives, and join a global fandom."}
             </p>
           </div>
         </section>
 
-        {/* Live Now Section */}
         {liveStreams.length > 0 && (
           <section>
             <div className="flex items-center justify-between mb-6 px-2">
@@ -91,9 +92,7 @@ export default function Home() {
           </section>
         )}
 
-        {/* Announcements & Trending Communities Row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-          {/* Left: Announcements Feed */}
           <div className="lg:col-span-2 space-y-6">
             <div className="flex items-center justify-between px-2">
               <h2 className="text-2xl font-bold font-headline text-accent flex items-center gap-2">
@@ -114,7 +113,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right: Trending Communities */}
           <div className="space-y-6">
             <div className="flex items-center justify-between px-2">
               <h2 className="text-2xl font-bold font-headline text-accent">Communities</h2>
@@ -136,7 +134,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Global Media Discovery */}
         <section>
           <div className="flex items-center justify-between mb-8 px-2">
             <h2 className="text-2xl font-bold font-headline text-accent flex items-center gap-2">
@@ -177,7 +174,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Join Discussion Banner */}
         <section className="bg-primary/20 p-12 rounded-[3rem] text-center border-2 border-primary/30">
           <MessageSquare className="w-12 h-12 text-primary mx-auto mb-6" />
           <h2 className="text-3xl font-bold font-headline text-accent mb-4">The conversation never stops</h2>
