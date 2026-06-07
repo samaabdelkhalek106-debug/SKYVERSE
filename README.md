@@ -53,7 +53,8 @@ The project is configured with **Capacitor**. To build for mobile:
 
 ## ✨ Features
 
-- **Custom Branding**: Admins can customize community names, colors, logos, and hero banners.
+- **Custom Branding**: Admins can customize community names, colors (Brand, Accent, Name), logos, and hero banners.
+- **Typography Control**: Admins can change button text ("Join") and labels ("Fans") as well as their specific colors.
 - **Interactive Communities**: Join communities, like/comment on posts, and watch live streams.
 - **Aesthetic Fan Letters**: Send decorated letters with stickers and media to artists.
 - **Artist Moments**: 24-hour stories with fan interactions.
