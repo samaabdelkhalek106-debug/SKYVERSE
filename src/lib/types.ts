@@ -6,6 +6,7 @@ export interface UserProfile {
   role: UserRole;
   isVerified: boolean;
   avatarUrl?: string;
+  bannerUrl?: string;
   bio?: string;
   hasPremiumDM?: boolean;
 }

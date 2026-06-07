@@ -23,9 +23,9 @@ const INITIAL_COMMUNITIES: Community[] = [
 ];
 
 const INITIAL_USERS: UserProfile[] = [
-  { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true, bio: 'Founding CEO of CIEL Entertainment.', avatarUrl: 'https://picsum.photos/seed/ceo/200' },
-  { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true, bio: 'Main vocalist of BONFIRE.', avatarUrl: 'https://picsum.photos/seed/kael/200' },
-  { id: 'fan-1', username: 'SkyFan_99', role: 'admin', isVerified: true, hasPremiumDM: true, bio: 'Just a dreamer.', avatarUrl: 'https://picsum.photos/seed/fan1/200' }
+  { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true, bio: 'Founding CEO of CIEL Entertainment.', avatarUrl: 'https://picsum.photos/seed/ceo/200', bannerUrl: 'https://picsum.photos/seed/ceo-banner/1200/400' },
+  { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true, bio: 'Main vocalist of BONFIRE.', avatarUrl: 'https://picsum.photos/seed/kael/200', bannerUrl: 'https://picsum.photos/seed/kael-banner/1200/400' },
+  { id: 'fan-1', username: 'SkyFan_99', role: 'admin', isVerified: true, hasPremiumDM: true, bio: 'Just a dreamer.', avatarUrl: 'https://picsum.photos/seed/fan1/200', bannerUrl: 'https://picsum.photos/seed/fan1-banner/1200/400' }
 ];
 
 export class SkyverseStore {

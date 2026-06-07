@@ -11,17 +11,18 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { store } from '@/lib/store';
 import { UserProfile } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { Edit2, Save, X, User, Camera, ShieldCheck, Heart } from 'lucide-react';
+import { Edit2, Save, X, User, Camera, ShieldCheck, Heart, Image as ImageIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export default function ProfilePage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<Partial<UserProfile>>({});
 
-  // Mocking the current logged-in user as 'fan-1'
   const currentUserId = 'fan-1';
 
   useEffect(() => {
@@ -54,12 +55,29 @@ export default function ProfilePage() {
     }
   };
 
+  const handleBannerClick = () => {
+    if (isEditing && bannerInputRef.current) {
+      bannerInputRef.current.click();
+    }
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
         setFormData({ ...formData, avatarUrl: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, bannerUrl: reader.result as string });
       };
       reader.readAsDataURL(file);
     }
@@ -80,11 +98,33 @@ export default function ProfilePage() {
         </div>
 
         <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white">
-          <div className="h-32 bg-gradient-to-r from-primary to-accent relative">
-            <div className="absolute -bottom-12 left-8">
+          <div 
+            className={cn(
+              "h-48 relative overflow-hidden group/banner",
+              isEditing ? "cursor-pointer" : "cursor-default"
+            )}
+            onClick={handleBannerClick}
+          >
+            {formData.bannerUrl || user.bannerUrl ? (
+              <img src={isEditing ? formData.bannerUrl : user.bannerUrl} className="w-full h-full object-cover" alt="Profile Banner" />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-r from-primary to-accent" />
+            )}
+            
+            {isEditing && (
+              <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover/banner:opacity-100 transition-opacity">
+                <div className="bg-white/90 backdrop-blur p-4 rounded-2xl shadow-lg flex items-center gap-2">
+                  <Camera className="text-accent w-6 h-6" />
+                  <span className="font-bold text-accent">Change Cover Photo</span>
+                </div>
+              </div>
+            )}
+            <input type="file" ref={bannerInputRef} onChange={handleBannerFileChange} className="hidden" accept="image/*" />
+
+            <div className="absolute -bottom-12 left-8 z-20">
               <div className="relative group" onClick={handleImageClick}>
-                <Avatar className={`w-24 h-24 border-4 border-white shadow-lg ${isEditing ? 'cursor-pointer' : ''}`}>
-                  <AvatarImage src={isEditing ? formData.avatarUrl : user.avatarUrl} />
+                <Avatar className={`w-28 h-28 border-4 border-white shadow-xl ${isEditing ? 'cursor-pointer' : ''}`}>
+                  <AvatarImage src={isEditing ? formData.avatarUrl : user.avatarUrl} className="object-cover" />
                   <AvatarFallback className="bg-secondary text-accent text-2xl font-bold">
                     {user.username[0]}
                   </AvatarFallback>
