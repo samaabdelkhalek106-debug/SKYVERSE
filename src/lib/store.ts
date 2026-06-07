@@ -1,4 +1,4 @@
-import { Community, UserProfile, Post, LiveStream, DMRequest, UserRole, SocialHighlight } from './types';
+import { Community, UserProfile, Post, LiveStream, DMRequest, UserRole, Moment } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const INITIAL_COMMUNITIES: Community[] = [
@@ -60,6 +60,18 @@ export class SkyverseStore {
       commentsCount: 45
     }
   ];
+  private moments: Moment[] = [
+    {
+      id: 'm1',
+      communityId: '1',
+      artistId: 'user-kael',
+      artistName: 'Kael',
+      artistAvatar: 'https://picsum.photos/seed/kael/200',
+      mediaUrl: 'https://picsum.photos/seed/moment1/1080/1920',
+      type: 'image',
+      createdAt: new Date().toISOString()
+    }
+  ];
   private users: UserProfile[] = [...INITIAL_USERS];
   private lives: LiveStream[] = [
     { id: 'live-1', communityId: '1', artistId: 'user-kael', artistName: 'Kael', title: 'Afternoon Chat with Fans', thumbnailUrl: 'https://picsum.photos/seed/live1/600/400', isLive: true },
@@ -97,6 +109,12 @@ export class SkyverseStore {
   deletePost(id: string) { this.posts = this.posts.filter(p => p.id !== id); }
   getPosts(communityId: string) { return this.posts.filter(p => p.communityId === communityId); }
   getAllPosts() { return [...this.posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); }
+
+  getMoments(communityId: string) {
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    return this.moments.filter(m => m.communityId === communityId && new Date(m.createdAt) > twentyFourHoursAgo);
+  }
+  addMoment(m: Moment) { this.moments.unshift(m); }
 
   getUsers() { return this.users; }
   getUser(id: string) { return this.users.find(u => u.id === id); }

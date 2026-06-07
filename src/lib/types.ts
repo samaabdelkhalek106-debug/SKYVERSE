@@ -66,6 +66,17 @@ export interface Post {
   };
 }
 
+export interface Moment {
+  id: string;
+  communityId: string;
+  artistId: string;
+  artistName: string;
+  artistAvatar?: string;
+  mediaUrl: string;
+  type: 'image' | 'video';
+  createdAt: string;
+}
+
 export interface LiveStream {
   id: string;
   communityId: string;

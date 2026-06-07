@@ -4,10 +4,10 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import { store } from '@/lib/store';
-import { Community, Post, UserProfile, Member, PostType, LiveStream } from '@/lib/types';
+import { Community, Post, UserProfile, Member, PostType, LiveStream, Moment } from '@/lib/types';
 import PostCard from '@/components/community/PostCard';
 import { Button } from '@/components/ui/button';
-import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette, MousePointer2, UserCheck } from 'lucide-react';
+import { Radio, MessageCircle, Users, Plus, Image as ImageIcon, Sparkles, Smile, X, Play, Music, Globe, Video, Languages, Send, Heart, Type, Palette, MousePointer2, UserCheck, Camera, History } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -35,11 +35,14 @@ export default function CommunityPage() {
 
   const [community, setCommunity] = useState<Community | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [moments, setMoments] = useState<Moment[]>([]);
   const [lives, setLives] = useState<LiveStream[]>([]);
   const [activeTab, setActiveTab] = useState('highlight');
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [isActionOpen, setIsActionOpen] = useState(false);
   const [isLetterOpen, setIsLetterOpen] = useState(false);
+  const [isMomentViewerOpen, setIsMomentViewerOpen] = useState(false);
+  const [selectedMoment, setSelectedMoment] = useState<Moment | null>(null);
   const [isTranslationEnabled, setIsTranslationEnabled] = useState(false);
   const [isJoined, setIsJoined] = useState(false);
   const [fanCount, setFanCount] = useState(12450);
@@ -51,6 +54,7 @@ export default function CommunityPage() {
   const [recipientId, setRecipientId] = useState('');
   const [attachedMedia, setAttachedMedia] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const momentFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const user = store.getUser('fan-1');
@@ -59,6 +63,7 @@ export default function CommunityPage() {
     if (comm) {
       setCommunity(comm);
       setPosts(store.getPosts(communityId));
+      setMoments(store.getMoments(communityId));
       setLives(store.getLives().filter(l => l.communityId === communityId));
     }
   }, [communityId]);
@@ -102,6 +107,33 @@ export default function CommunityPage() {
     setAttachedMedia(null);
     setSelectedStickers([]);
     toast({ title: "Shared!", description: "Your content is live." });
+  };
+
+  const handleMomentSubmit = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !currentUser) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const mediaUrl = reader.result as string;
+      const isVideo = file.type.startsWith('video/');
+
+      const newMoment: Moment = {
+        id: Math.random().toString(36).substr(2, 9),
+        communityId,
+        artistId: currentUser.id,
+        artistName: currentUser.username,
+        artistAvatar: currentUser.avatarUrl,
+        mediaUrl,
+        type: isVideo ? 'video' : 'image',
+        createdAt: new Date().toISOString()
+      };
+
+      store.addMoment(newMoment);
+      setMoments([newMoment, ...moments]);
+      toast({ title: "Moment Shared!", description: "Your 24h story is live." });
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleDeletePost = (postId: string) => {
@@ -260,8 +292,49 @@ export default function CommunityPage() {
                 )}
               </ShadcnTabsContent>
 
-              <ShadcnTabsContent value="artist" className="space-y-4">
-                {posts.filter(p => p.type === 'artist').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
+              <ShadcnTabsContent value="artist" className="space-y-6">
+                {/* Moments / Stories Section */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between px-1">
+                    <h3 className="font-bold text-lg flex items-center gap-2 text-accent dark:text-foreground">
+                      <History className="w-5 h-5 text-primary" /> Moments
+                    </h3>
+                  </div>
+                  <div className="flex gap-4 overflow-x-auto pb-4 no-scrollbar px-1">
+                    {userIsArtist && (
+                      <div className="flex flex-col items-center gap-2 shrink-0">
+                        <button 
+                          onClick={() => momentFileInputRef.current?.click()}
+                          className="w-16 h-16 rounded-full border-2 border-dashed border-primary flex items-center justify-center bg-primary/5 hover:bg-primary/10 transition-colors"
+                        >
+                          <Camera className="w-6 h-6 text-primary" />
+                        </button>
+                        <span className="text-[10px] font-bold text-muted-foreground">Add</span>
+                        <input type="file" ref={momentFileInputRef} className="hidden" accept="image/*,video/*" onChange={handleMomentSubmit} />
+                      </div>
+                    )}
+                    {moments.map(moment => (
+                      <div 
+                        key={moment.id} 
+                        className="flex flex-col items-center gap-2 shrink-0 cursor-pointer"
+                        onClick={() => { setSelectedMoment(moment); setIsMomentViewerOpen(true); }}
+                      >
+                        <div className="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-yellow-400 to-primary ring-2 ring-background">
+                          <Avatar className="w-full h-full border-2 border-background">
+                            <AvatarImage src={moment.artistAvatar} className="object-cover" />
+                            <AvatarFallback>{moment.artistName[0]}</AvatarFallback>
+                          </Avatar>
+                        </div>
+                        <span className="text-[10px] font-bold text-accent dark:text-foreground truncate w-16 text-center">{moment.artistName}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Artist Feed Posts */}
+                <div className="space-y-4 pt-4 border-t">
+                  {posts.filter(p => p.type === 'artist').map(post => <PostCard key={post.id} post={post} onDelete={handleDeletePost} isAdmin={userIsAdmin} isMember={canInteract} />)}
+                </div>
               </ShadcnTabsContent>
 
               <ShadcnTabsContent value="media" className="space-y-4">
@@ -358,6 +431,35 @@ export default function CommunityPage() {
             </div>
           </ShadcnTabs>
         </div>
+
+        {/* Moment Viewer Dialog */}
+        <Dialog open={isMomentViewerOpen} onOpenChange={setIsMomentViewerOpen}>
+          <DialogContent className="max-w-[100vw] h-[100vh] md:max-w-md md:h-[80vh] p-0 border-none bg-black overflow-hidden rounded-none md:rounded-[2.5rem] flex flex-col">
+            {selectedMoment && (
+              <>
+                <div className="absolute top-4 left-4 right-4 z-50 flex items-center gap-3">
+                  <Avatar className="w-10 h-10 border border-white/20">
+                    <AvatarImage src={selectedMoment.artistAvatar} />
+                  </Avatar>
+                  <div className="flex-1">
+                    <p className="text-white text-sm font-bold">{selectedMoment.artistName}</p>
+                    <p className="text-white/60 text-[10px]">Artist Moment</p>
+                  </div>
+                  <Button variant="ghost" size="icon" className="text-white hover:bg-white/10" onClick={() => setIsMomentViewerOpen(false)}>
+                    <X className="w-6 h-6" />
+                  </Button>
+                </div>
+                <div className="flex-1 relative">
+                  {selectedMoment.type === 'image' ? (
+                    <Image src={selectedMoment.mediaUrl} alt="Moment" fill className="object-contain" />
+                  ) : (
+                    <video src={selectedMoment.mediaUrl} controls autoPlay className="w-full h-full object-contain" />
+                  )}
+                </div>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
 
         {/* Floating Action Button */}
         <div className="fixed bottom-24 right-6 z-50 flex flex-col gap-4">
