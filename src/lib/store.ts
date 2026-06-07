@@ -24,9 +24,9 @@ const INITIAL_COMMUNITIES: Community[] = [
 ];
 
 const INITIAL_USERS: UserProfile[] = [
-  { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true, bio: 'Founding CEO of CIEL Entertainment.', avatarUrl: 'https://picsum.photos/seed/ceo/200', bannerUrl: 'https://picsum.photos/seed/ceo-banner/1200/400' },
-  { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true, bio: 'Main vocalist of BONFIRE.', avatarUrl: 'https://picsum.photos/seed/kael/200', bannerUrl: 'https://picsum.photos/seed/kael-banner/1200/400' },
-  { id: 'fan-1', username: 'SkyFan_99', role: 'admin', isVerified: true, hasPremiumDM: true, bio: 'Just a dreamer.', avatarUrl: 'https://picsum.photos/seed/fan1/200', bannerUrl: 'https://picsum.photos/seed/fan1-banner/1200/400' }
+  { id: 'admin-ciel', username: 'CEO_CIEL', role: 'admin', isVerified: true, bio: 'Founding CEO of CIEL Entertainment.', avatarUrl: 'https://picsum.photos/seed/ceo/200', bannerUrl: 'https://picsum.photos/seed/ceo-banner/1200/400', appLanguage: 'English', preferredTranslationLanguage: 'English' },
+  { id: 'user-kael', username: 'Kael_Bonfire', role: 'artist', isVerified: true, bio: 'Main vocalist of BONFIRE.', avatarUrl: 'https://picsum.photos/seed/kael/200', bannerUrl: 'https://picsum.photos/seed/kael-banner/1200/400', appLanguage: 'Korean', preferredTranslationLanguage: 'English' },
+  { id: 'fan-1', username: 'SkyFan_99', role: 'admin', isVerified: true, hasPremiumDM: true, bio: 'Just a dreamer.', avatarUrl: 'https://picsum.photos/seed/fan1/200', bannerUrl: 'https://picsum.photos/seed/fan1-banner/1200/400', appLanguage: 'English', preferredTranslationLanguage: 'English' }
 ];
 
 export class SkyverseStore {
@@ -39,7 +39,8 @@ export class SkyverseStore {
       authorName: 'Kael',
       authorRole: 'artist',
       type: 'artist',
-      content: 'New media content for you all!',
+      content: '여러분, 새로운 미디어가 올라왔습니다! 확인해보세요.',
+      translatedContent: 'Everyone, new media has been uploaded! Check it out.',
       imageUrl: 'https://picsum.photos/seed/content/800/600',
       createdAt: new Date().toISOString(),
       likes: 500,
@@ -53,6 +54,7 @@ export class SkyverseStore {
       authorRole: 'admin',
       type: 'announcement',
       content: 'Welcome to SKYVERSE! We are excited to launch this new platform for fans and artists.',
+      translatedContent: 'SKYVERSE에 오신 것을 환영합니다! 팬과 아티스트를 위한 이 새로운 플랫폼을 출시하게 되어 기쁩니다.',
       createdAt: new Date().toISOString(),
       likes: 1200,
       commentsCount: 45

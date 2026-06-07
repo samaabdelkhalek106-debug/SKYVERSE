@@ -1,14 +1,16 @@
-import { Post } from '@/lib/types';
+import { useState, useEffect } from 'react';
+import { Post, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User, Play, Sparkles, Trash2, Lock } from 'lucide-react';
+import { Heart, MessageCircle, Share2, MoreHorizontal, Download, User, Play, Sparkles, Trash2, Lock, Languages } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { store } from '@/lib/store';
 
 interface PostCardProps {
   post: Post;
@@ -21,8 +23,16 @@ interface PostCardProps {
 
 export default function PostCard({ post, onLike, onComment, onDelete, isAdmin, isMember = true }: PostCardProps) {
   const { toast } = useToast();
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
+  
   const isArtist = post.authorRole === 'artist';
   const isFanLetter = post.type === 'fanletter';
+
+  useEffect(() => {
+    const user = store.getUser('fan-1');
+    if (user) setCurrentUser(user);
+  }, []);
 
   const handleDownload = () => {
     toast({
@@ -54,6 +64,9 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin, i
     }
     onComment?.(post.id);
   };
+
+  const hasTranslation = !!post.translatedContent && post.translatedContent !== post.content;
+  const contentToDisplay = (hasTranslation && !showOriginal) ? post.translatedContent : post.content;
 
   return (
     <Card className={cn(
@@ -130,12 +143,28 @@ export default function PostCard({ post, onLike, onComment, onDelete, isAdmin, i
           </div>
         )}
         
-        <p className={cn(
-          "text-sm leading-relaxed whitespace-pre-wrap",
-          isFanLetter ? "text-accent/80 dark:text-foreground/80 font-medium italic text-lg" : "text-slate-800 dark:text-slate-200"
-        )}>
-          {post.content}
-        </p>
+        <div className="space-y-2">
+          <p className={cn(
+            "text-sm leading-relaxed whitespace-pre-wrap",
+            isFanLetter ? "text-accent/80 dark:text-foreground/80 font-medium italic text-lg" : "text-slate-800 dark:text-slate-200"
+          )}>
+            {contentToDisplay}
+          </p>
+          
+          {hasTranslation && (
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowOriginal(!showOriginal)}
+                className="p-0 h-auto text-[10px] text-muted-foreground hover:bg-transparent hover:text-accent font-medium italic"
+              >
+                {showOriginal ? "Show Translation" : "See Original"}
+              </Button>
+              {!showOriginal && <Badge variant="secondary" className="bg-primary/10 text-[8px] h-4 py-0 border-none font-bold text-muted-foreground"><Languages className="w-2.5 h-2.5 mr-0.5" /> AI Translated</Badge>}
+            </div>
+          )}
+        </div>
         
         {post.imageUrl && (
           <div className="relative aspect-video w-full rounded-[1.5rem] overflow-hidden mt-4 shadow-md group">

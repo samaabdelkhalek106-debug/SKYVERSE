@@ -9,6 +9,8 @@ export interface UserProfile {
   bannerUrl?: string;
   bio?: string;
   hasPremiumDM?: boolean;
+  appLanguage?: string;
+  preferredTranslationLanguage?: string;
 }
 
 export interface Member {
@@ -51,6 +53,7 @@ export interface Post {
   authorAvatar?: string;
   type: PostType;
   content: string;
+  translatedContent?: string;
   imageUrl?: string;
   videoUrl?: string;
   createdAt: string;
