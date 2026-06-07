@@ -173,6 +173,8 @@ export default function CommunityPage() {
   const userIsAdmin = currentUser?.role === 'admin';
   const canInteract = isJoined || userIsAdmin || userIsArtist;
 
+  const dynamicBrandColor = community?.brandColor || '#d5e8f6';
+
   return (
     <AppShell userRole={currentUser?.role}>
       <div className="relative">
@@ -195,15 +197,16 @@ export default function CommunityPage() {
           
           <div className="flex items-center gap-6 mt-4">
             <div className="flex flex-col items-center">
-              <span className="text-xl font-bold text-accent dark:text-foreground">{fanCount.toLocaleString()}</span>
+              <span className="text-xl font-bold" style={{ color: dynamicBrandColor }}>{fanCount.toLocaleString()}</span>
               <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Fans</span>
             </div>
             <Button 
               onClick={handleJoinToggle}
               variant={isJoined ? "outline" : "default"}
+              style={!isJoined ? { backgroundColor: dynamicBrandColor, color: '#092a43' } : { borderColor: dynamicBrandColor, color: dynamicBrandColor }}
               className={cn(
                 "rounded-full px-10 h-11 font-bold shadow-lg transition-all active:scale-95",
-                isJoined ? "border-primary text-primary hover:bg-primary/10" : "bg-accent text-white dark:bg-primary dark:text-accent hover:opacity-90"
+                isJoined ? "border-2" : "hover:opacity-90"
               )}
             >
               {isJoined ? <span className="flex items-center gap-2"><UserCheck className="w-4 h-4" /> Joined</span> : "Join Community"}

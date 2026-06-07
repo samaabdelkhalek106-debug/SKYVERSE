@@ -40,6 +40,7 @@ export interface Community {
   members?: Member[];
   socialHighlights?: SocialHighlight[];
   nameColor?: string;
+  brandColor?: string;
 }
 
 export type PostType = 'highlight' | 'announcement' | 'fan' | 'artist' | 'media' | 'fanletter';

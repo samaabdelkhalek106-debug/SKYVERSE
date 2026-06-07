@@ -12,7 +12,7 @@ import { Community, UserProfile, Member, SocialHighlight } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon, Type, Palette } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon, Type, Palette, MousePointer2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -27,7 +27,7 @@ export default function AdminDashboard() {
   const [heroSubtext, setHeroSubtext] = useState('');
   
   const [newCommunity, setNewCommunity] = useState<Partial<Community>>({
-    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43'
+    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6'
   });
 
   const [editingCommunity, setEditingCommunity] = useState<Community | null>(null);
@@ -131,11 +131,12 @@ export default function AdminDashboard() {
       artistIds: (newCommunity.members || []).map(m => m.id),
       members: newCommunity.members || [],
       socialHighlights: newCommunity.socialHighlights || [],
-      nameColor: newCommunity.nameColor || '#092a43'
+      nameColor: newCommunity.nameColor || '#092a43',
+      brandColor: newCommunity.brandColor || '#d5e8f6'
     };
     store.addCommunity(comm);
     setCommunities([...communities, comm]);
-    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43' });
+    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6' });
     toast({ title: "Community Created", description: `${comm.name} is now live.` });
   };
 
@@ -252,10 +253,21 @@ export default function AdminDashboard() {
                     <Label className="font-bold">Group Name</Label>
                     <Input value={newCommunity.name} onChange={e => setNewCommunity({...newCommunity, name: e.target.value})} placeholder="e.g. SKYLINE" />
                     
-                    <Label className="font-bold flex items-center gap-2"><Palette className="w-4 h-4" /> Name Display Color</Label>
-                    <div className="flex items-center gap-3">
-                      <Input type="color" value={newCommunity.nameColor} onChange={e => setNewCommunity({...newCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
-                      <span className="text-xs font-mono text-muted-foreground">{newCommunity.nameColor}</span>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="font-bold flex items-center gap-2"><Palette className="w-4 h-4" /> Name Color</Label>
+                        <div className="flex items-center gap-3">
+                          <Input type="color" value={newCommunity.nameColor} onChange={e => setNewCommunity({...newCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
+                          <span className="text-xs font-mono text-muted-foreground">{newCommunity.nameColor}</span>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="font-bold flex items-center gap-2"><MousePointer2 className="w-4 h-4" /> Brand Color</Label>
+                        <div className="flex items-center gap-3">
+                          <Input type="color" value={newCommunity.brandColor} onChange={e => setNewCommunity({...newCommunity, brandColor: e.target.value})} className="w-12 h-10 p-1" />
+                          <span className="text-xs font-mono text-muted-foreground">{newCommunity.brandColor}</span>
+                        </div>
+                      </div>
                     </div>
 
                     <Label className="font-bold">Community Logo</Label>
@@ -343,11 +355,18 @@ export default function AdminDashboard() {
                                   <Input value={editingCommunity.name} onChange={e => setEditingCommunity({...editingCommunity, name: e.target.value})} />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label>Display Color</Label>
+                                  <Label>Name Color</Label>
                                   <div className="flex items-center gap-2">
                                     <Input type="color" value={editingCommunity.nameColor} onChange={e => setEditingCommunity({...editingCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
                                     <span className="text-xs font-mono">{editingCommunity.nameColor}</span>
                                   </div>
+                                </div>
+                              </div>
+                              <div className="space-y-2">
+                                <Label>Brand Color (Join Button & Fans)</Label>
+                                <div className="flex items-center gap-2">
+                                  <Input type="color" value={editingCommunity.brandColor} onChange={e => setEditingCommunity({...editingCommunity, brandColor: e.target.value})} className="w-12 h-10 p-1" />
+                                  <span className="text-xs font-mono">{editingCommunity.brandColor}</span>
                                 </div>
                               </div>
                               <div className="space-y-2">
