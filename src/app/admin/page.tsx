@@ -12,7 +12,7 @@ import { Community, UserProfile, Member, SocialHighlight } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon, Type, Palette, MousePointer2 } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Globe, Sparkles, UserPlus, X, Home as HomeIcon, Type, Palette, MousePointer2, Type as TypeIcon } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -27,7 +27,7 @@ export default function AdminDashboard() {
   const [heroSubtext, setHeroSubtext] = useState('');
   
   const [newCommunity, setNewCommunity] = useState<Partial<Community>>({
-    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43', joinButtonText: 'Join Community', fanLabelText: 'Fans'
+    name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43', joinButtonText: 'Join Community', fanLabelText: 'Fans', joinButtonTextColor: '#092a43', fanLabelTextColor: '#64748b'
   });
 
   const [editingCommunity, setEditingCommunity] = useState<Community | null>(null);
@@ -135,11 +135,13 @@ export default function AdminDashboard() {
       brandColor: newCommunity.brandColor || '#d5e8f6',
       accentColor: newCommunity.accentColor || '#092a43',
       joinButtonText: newCommunity.joinButtonText || 'Join Community',
-      fanLabelText: newCommunity.fanLabelText || 'Fans'
+      fanLabelText: newCommunity.fanLabelText || 'Fans',
+      joinButtonTextColor: newCommunity.joinButtonTextColor || '#092a43',
+      fanLabelTextColor: newCommunity.fanLabelTextColor || '#64748b'
     };
     store.addCommunity(comm);
     setCommunities([...communities, comm]);
-    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43', joinButtonText: 'Join Community', fanLabelText: 'Fans' });
+    setNewCommunity({ name: '', slogan: '', description: '', logoUrl: '', bannerUrl: '', members: [], socialHighlights: [], nameColor: '#092a43', brandColor: '#d5e8f6', accentColor: '#092a43', joinButtonText: 'Join Community', fanLabelText: 'Fans', joinButtonTextColor: '#092a43', fanLabelTextColor: '#64748b' });
     toast({ title: "Community Created", description: `${comm.name} is now live.` });
   };
 
@@ -269,6 +271,23 @@ export default function AdminDashboard() {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
+                        <Label className="font-bold flex items-center gap-2"><TypeIcon className="w-4 h-4" /> Join Text Color</Label>
+                        <div className="flex items-center gap-3">
+                          <Input type="color" value={newCommunity.joinButtonTextColor} onChange={e => setNewCommunity({...newCommunity, joinButtonTextColor: e.target.value})} className="w-12 h-10 p-1" />
+                          <span className="text-xs font-mono text-muted-foreground">{newCommunity.joinButtonTextColor}</span>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="font-bold flex items-center gap-2"><TypeIcon className="w-4 h-4" /> Fan Label Color</Label>
+                        <div className="flex items-center gap-3">
+                          <Input type="color" value={newCommunity.fanLabelTextColor} onChange={e => setNewCommunity({...newCommunity, fanLabelTextColor: e.target.value})} className="w-12 h-10 p-1" />
+                          <span className="text-xs font-mono text-muted-foreground">{newCommunity.fanLabelTextColor}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
                         <Label className="font-bold flex items-center gap-2"><Palette className="w-4 h-4" /> Name Color</Label>
                         <div className="flex items-center gap-3">
                           <Input type="color" value={newCommunity.nameColor} onChange={e => setNewCommunity({...newCommunity, nameColor: e.target.value})} className="w-12 h-10 p-1" />
@@ -391,6 +410,22 @@ export default function AdminDashboard() {
                                 <div className="space-y-2">
                                   <Label>Fans Label Text</Label>
                                   <Input value={editingCommunity.fanLabelText} onChange={e => setEditingCommunity({...editingCommunity, fanLabelText: e.target.value})} />
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                  <Label>Join Text Color</Label>
+                                  <div className="flex items-center gap-2">
+                                    <Input type="color" value={editingCommunity.joinButtonTextColor} onChange={e => setEditingCommunity({...editingCommunity, joinButtonTextColor: e.target.value})} className="w-12 h-10 p-1" />
+                                    <span className="text-xs font-mono">{editingCommunity.joinButtonTextColor}</span>
+                                  </div>
+                                </div>
+                                <div className="space-y-2">
+                                  <Label>Fan Label Color</Label>
+                                  <div className="flex items-center gap-2">
+                                    <Input type="color" value={editingCommunity.fanLabelTextColor} onChange={e => setEditingCommunity({...editingCommunity, fanLabelTextColor: e.target.value})} className="w-12 h-10 p-1" />
+                                    <span className="text-xs font-mono">{editingCommunity.fanLabelTextColor}</span>
+                                  </div>
                                 </div>
                               </div>
                               <div className="grid grid-cols-2 gap-4">

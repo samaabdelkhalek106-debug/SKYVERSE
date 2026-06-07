@@ -177,6 +177,8 @@ export default function CommunityPage() {
   const dynamicAccentColor = community?.accentColor || '#092a43';
   const dynamicJoinText = community?.joinButtonText || "Join Community";
   const dynamicFanText = community?.fanLabelText || "Fans";
+  const dynamicJoinTextColor = community?.joinButtonTextColor || "#092a43";
+  const dynamicFanLabelTextColor = community?.fanLabelTextColor || "#64748b";
 
   return (
     <AppShell userRole={currentUser?.role}>
@@ -201,12 +203,12 @@ export default function CommunityPage() {
           <div className="flex items-center gap-6 mt-4">
             <div className="flex flex-col items-center">
               <span className="text-xl font-bold" style={{ color: dynamicBrandColor }}>{fanCount.toLocaleString()}</span>
-              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">{dynamicFanText}</span>
+              <span className="text-[10px] uppercase font-black tracking-widest" style={{ color: dynamicFanLabelTextColor }}>{dynamicFanText}</span>
             </div>
             <Button 
               onClick={handleJoinToggle}
               variant={isJoined ? "outline" : "default"}
-              style={!isJoined ? { backgroundColor: dynamicBrandColor, color: '#092a43' } : { borderColor: dynamicBrandColor, color: dynamicBrandColor }}
+              style={!isJoined ? { backgroundColor: dynamicBrandColor, color: dynamicJoinTextColor } : { borderColor: dynamicBrandColor, color: dynamicBrandColor }}
               className={cn(
                 "rounded-full px-10 h-11 font-bold shadow-lg transition-all active:scale-95",
                 isJoined ? "border-2" : "hover:opacity-90"
