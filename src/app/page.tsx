@@ -42,7 +42,7 @@ export default function Home() {
     <AppShell>
       <div className="px-4 py-8 space-y-12">
         {/* Hero Section */}
-        <section className="relative h-[300px] md:h-[400px] rounded-[3rem] overflow-hidden bg-accent shadow-2xl">
+        <section className="relative min-h-[350px] md:min-h-[480px] rounded-[3rem] overflow-hidden bg-accent shadow-2xl flex flex-col justify-end">
           {heroImageUrl ? (
             <Image 
               src={heroImageUrl} 
@@ -53,12 +53,12 @@ export default function Home() {
           ) : (
             <div className="w-full h-full bg-slate-800" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-accent via-accent/40 to-transparent" />
-          <div className="absolute bottom-10 left-10 right-10">
-            <h1 className="text-4xl md:text-6xl font-bold font-headline text-white mb-4 drop-shadow-lg">
+          <div className="absolute inset-0 bg-gradient-to-t from-accent via-accent/30 to-transparent" />
+          <div className="relative z-10 p-10 md:p-16">
+            <h1 className="text-4xl md:text-7xl font-bold font-headline text-white mb-6 drop-shadow-lg max-w-4xl leading-tight">
               {heroHeadline || "Reach the Sky with Your Idols"}
             </h1>
-            <p className="text-white/80 text-lg md:text-xl font-medium max-w-2xl drop-shadow-md">
+            <p className="text-white/90 text-lg md:text-2xl font-medium max-w-4xl drop-shadow-md leading-relaxed">
               {heroSubtext || "Connect directly with CIEL Entertainment artists, watch exclusive lives, and join a global fandom."}
             </p>
           </div>
